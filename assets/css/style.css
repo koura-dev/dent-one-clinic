@@ -459,10 +459,10 @@ h2.display{line-height:1.3}
   .card__link{margin-top:6px;font-size:14.5px}
   .ico-badge{width:38px;height:38px;margin-bottom:10px}
   .grid--3,.grid--2{gap:10px}
-  .head__in{gap:10px}
-  .head__act{display:flex;align-items:center;gap:8px}
-  .head__act .btn{display:inline-flex;min-height:40px;padding:9px 13px;font-size:14px}
-  .lang{padding:6px 11px;font-size:12.5px}
+  .head__in{gap:12px}
+  .head__act{display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex:none}
+  .head__act .btn{display:none}
+  .lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 9px;font-size:12.5px;line-height:1;border-radius:11px;box-sizing:border-box}
   .burger{width:40px;height:40px;border-radius:11px}
   .burger i{inset-inline:10px}
   .brand__mark{width:54px;height:41px}
