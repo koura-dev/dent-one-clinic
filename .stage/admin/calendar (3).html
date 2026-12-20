@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التقويم — سمايل أب</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/smileup-icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="../assets/img/smileup-icon-180.png">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261221c">
+</head>
+<body data-page="calendar">
+<div class="admin">
+  <aside class="side">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span><span class="brand__word"><b>SMILE UP</b><small>ADMIN</small></span></a>
+    <nav aria-label="لوحة الإدارة"><a href="index.html">نظرة عامة</a><a href="bookings.html">الحجوزات <span data-pending-count style="color:var(--gold);font-size:12px"></span></a><a href="calendar.html">التقويم</a><a href="services.html">الخدمات</a><a href="doctors.html">الأطباء</a><a href="gallery.html">الصور</a><a href="reviews.html">الآراء</a><a href="messages.html">الرسائل</a><a href="settings.html">الإعدادات</a></nav>
+    <div class="side__foot">
+      <a href="recovery.html" style="color:rgba(255,255,255,.6)">استعادة كلمة المرور</a><br>
+      <a href="#" data-logout style="color:rgba(255,255,255,.6)">خروج</a>
+      <p style="margin-top:12px"></p>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="main__head">
+      <div><h1>التقويم</h1><p>الحجوزات موزعة على الشهر.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"></div>
+    </div>
+    <div class="panel"><div class="panel__head">
+  <h3 data-month></h3>
+  <div style="display:flex;gap:8px"><button class="btn btn--line btn--sm" id="prev">السابق</button><button class="btn btn--line btn--sm" id="next">التالي</button></div></div>
+<table class="cal"><thead><tr><th>الأحد</th><th>الاثنين</th><th>الثلاثاء</th><th>الأربعاء</th><th>الخميس</th><th>الجمعة</th><th>السبت</th></tr></thead>
+<tbody data-grid></tbody></table></div>
+  </div>
+</div>
+<script src="../assets/js/data.js?v=20261221c"></script>
+<script src="../assets/js/firebase-config.js?v=20261221c"></script>
+<script src="../assets/js/fb.js?v=20261221c"></script>
+<script src="../assets/js/core.js?v=20261221c"></script>
+<script src="../assets/js/admin.js?v=20261221c"></script>
+</body>
+</html>
