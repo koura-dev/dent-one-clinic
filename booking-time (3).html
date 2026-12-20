@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>احجز موعد</title>
+<meta name="description" content="احجز موعد في عيادة دنت ون: اختيار الخدمة والطبيب والموعد، ثم مراجعة الطلب.">
+<meta name="theme-color" content="#05122B">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/icon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/img/icon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="assets/img/icon-144.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+<div class="demo-bar"><div class="wrap"><b>●</b><span>نسخة عرض للعميل — البيانات تجريبية</span></div></div>
+<header class="head">
+  <div class="wrap head__in">
+    <a class="brand" href="index.html" aria-label="Dent One Clinic"><img src="assets/img/mark.png" alt="" width="420" height="288"><span>DENT ONE<small>CLINIC</small></span></a>
+    <nav class="nav" aria-label="القائمة"><a href="index.html" aria-current="page">الرئيسية</a><a href="services.html">الخدمات</a><a href="doctors.html">الأطباء</a><a href="gallery.html">الصور</a><a href="about.html">عن العيادة</a><a href="contact.html">تواصل</a></nav>
+    <div class="head__act">
+      <a class="lang" href="#" data-lang-switch hreflang="en">EN</a>
+      <a class="btn btn--gold btn--sm" href="booking.html">احجز موعد</a>
+      <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><i></i></button>
+    </div>
+  </div>
+  <div class="drawer"><a class="d-link" href="index.html" aria-current="page">الرئيسية</a><a class="d-link" href="services.html">الخدمات</a><a class="d-link" href="doctors.html">الأطباء</a><a class="d-link" href="gallery.html">الصور</a><a class="d-link" href="about.html">عن العيادة</a><a class="d-link" href="contact.html">تواصل</a><a class="btn btn--gold" href="booking.html">احجز موعد</a></div>
+</header>
+<main>
+<section class="sec"><div class="wrap" style="max-width:860px">
+  <p class="kicker"><b>03</b>حجز موعد</p>
+  <h1 class="display" style="margin-top:12px">اختر اليوم والوقت</h1>
+  <ol class="steps"><li><b>1</b>الخدمة</li><li><b>2</b>الطبيب</li><li aria-current="step"><b>3</b>الموعد</li><li><b>4</b>بياناتك</li><li><b>5</b>المراجعة</li></ol>
+  
+  <div class="split" style="gap:24px;margin-top:8px">
+    <div>
+      <h3 style="margin-bottom:12px">اليوم</h3>
+      <div class="choice" data-days></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">الوقت</h3>
+      <div class="choice" data-slots style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <p class="hint" style="margin-top:12px;font-size:12.5px;color:var(--muted)">المواعيد المشغولة ظاهرة بلون باهت. الجمعة مغلق في البيانات التجريبية.</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px">
+    <button class="btn btn--gold" id="next" type="button">التالي</button>
+    <a class="btn btn--line" href="booking-doctor.html">رجوع</a>
+  </div>
+  <p class="hint" style="margin-top:18px;font-size:12.5px;color:var(--muted)">الحجز طلب بيتُراجع من العيادة قبل التأكيد — مش تأكيد فوري.</p>
+</div></section></main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a class="brand" href="index.html" style="margin-bottom:16px"><img src="assets/img/logo.png" alt="Dent One Clinic" width="520" height="549" style="height:66px;width:auto;background:#fff;border-radius:8px;padding:5px"></a>
+        <p style="max-width:34ch;font-size:13.5px;line-height:1.8">الحجز طلب يُراجع من العيادة قبل التأكيد.</p>
+      </div>
+      <div><h4>تنقل</h4><ul>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="doctors.html">الأطباء</a></li>
+        <li><a href="gallery.html">الصور</a></li>
+        <li><a href="booking-status.html">متابعة الحجز</a></li>
+      </ul></div>
+      <div><h4>تواصل</h4><ul>
+        <li><a href="contact.html">تواصل معنا</a></li>
+        <li><a href="booking.html">احجز موعد</a></li>
+        <li><a href="admin/login.html">لوحة الإدارة</a></li>
+      </ul></div>
+    </div>
+    <div class="foot__bottom"><span>© 2026 دنت ون كلينك. نسخة عرض من KOURA — كل البيانات تجريبية.</span><span>KOURA / PRODUCT DESIGN</span></div>
+  </div>
+</footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/public.js"></script>
+<script src="assets/js/booking.js" defer></script>
+</body>
+</html>
