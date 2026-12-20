@@ -102,9 +102,18 @@ h3{font-family:var(--display);font-weight:600;font-size:clamp(18px,1.7vw,22px);l
 .head__act{display:flex;align-items:center;gap:10px;flex:none}
 .lang{border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:#33415A}
 .lang:hover{border-color:var(--navy)}
-.burger{display:none;width:42px;height:42px;border:1px solid var(--line-2);border-radius:10px;background:none;position:relative}
-.burger i,.burger i::before,.burger i::after{position:absolute;inset-inline:11px;height:2px;background:var(--navy);content:""}
-.burger i{top:20px}.burger i::before{top:-6px}.burger i::after{top:6px}
+.burger{display:none;width:42px;height:42px;flex:0 0 auto;padding:0;border:1px solid var(--line-2);border-radius:12px;background:#fff;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s ease,border-color .18s ease,transform .12s ease}
+.burger:hover{background:#F6F8FB;border-color:#C9D3E2}
+.burger:active{background:#E9EEF6;transform:scale(.95)}
+.burger:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.burger i{position:absolute;top:50%;inset-inline:11px;height:2px;border-radius:2px;background:var(--navy);transform:translateY(-50%);transition:transform .24s cubic-bezier(.4,0,.2,1),background .18s ease}
+.burger i::before,.burger i::after{position:absolute;inset-inline:0;height:2px;border-radius:2px;background:var(--navy);content:"";transition:transform .24s cubic-bezier(.4,0,.2,1),opacity .16s ease,background .18s ease}
+.burger i::before{top:-5px}
+.burger i::after{top:5px}
+body.menu-open .burger{background:var(--navy);border-color:var(--navy)}
+body.menu-open .burger i{background:#fff;transform:translateY(-50%) rotate(45deg)}
+body.menu-open .burger i::before{background:#fff;opacity:0;transform:scaleX(.4)}
+body.menu-open .burger i::after{background:#fff;transform:translateY(-5px) rotate(-90deg)}
 .drawer{display:none}
 
 /* ---------- hero ---------- */
@@ -454,7 +463,8 @@ h2.display{line-height:1.3}
   .head__act{display:flex;align-items:center;gap:8px}
   .head__act .btn{display:inline-flex;min-height:40px;padding:9px 13px;font-size:14px}
   .lang{padding:6px 11px;font-size:12.5px}
-  .burger{width:40px;height:40px}
+  .burger{width:40px;height:40px;border-radius:11px}
+  .burger i{inset-inline:10px}
   .brand__mark{width:54px;height:41px}
   .hero__card{padding:16px;margin-top:18px}
   .stats b{font-size:26px}
