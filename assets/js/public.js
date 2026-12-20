@@ -38,7 +38,7 @@
       var s = D.service(D.q('id')) || D.state.services[0];
       var t = D.t(s);
       document.title = t.title + ' — ' + (ar ? 'دنت ون كلينك' : 'Dent One Clinic');
-      el.innerHTML = '<p class="kicker"><b>' + (ar ? 'خدمة' : 'Service') + '</b>' + (ar ? 'الخدمات' : 'Services') + '</p>' +
+      el.innerHTML = '<p class="kicker"><b>02</b>' + (ar ? 'الخدمات' : 'Services') + '</p>' +
         '<h1 class="display" style="margin-top:14px">' + D.esc(t.title) + '</h1>' +
         '<p class="lead" style="margin-top:16px;max-width:60ch">' + D.esc(t.detail || t.desc) + '</p>' +
         '<div class="hero__cta"><a class="btn btn--gold" href="booking.html?service=' + encodeURIComponent(s.id) + '">' + (ar ? 'احجز هذه الخدمة' : 'Book this service') + '</a>' +
@@ -56,7 +56,7 @@
     $$('[data-render="doctor-detail"]').forEach(function (el) {
       var d = D.doctor(D.q('id')) || D.state.doctors[0];
       var t = D.t(d), tags = (d.tags && (d.tags[L] || d.tags.ar)) || [];
-      el.innerHTML = '<p class="kicker"><b>' + (ar ? 'فريق' : 'Team') + '</b>' + (ar ? 'الأطباء' : 'Doctors') + '</p>' +
+      el.innerHTML = '<p class="kicker"><b>03</b>' + (ar ? 'الأطباء' : 'Doctors') + '</p>' +
         '<h1 class="display" style="margin-top:14px">' + D.esc(t.name) + '</h1>' +
         '<p class="lead" style="margin-top:10px">' + D.esc(t.role) + '</p>' +
         '<p style="margin-top:18px;color:var(--muted);max-width:60ch">' + D.esc(t.bio) + '</p>' +
