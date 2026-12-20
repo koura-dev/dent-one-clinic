@@ -465,7 +465,7 @@ h2.display{line-height:1.3}
   .lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 9px;font-size:12.5px;line-height:1;border-radius:11px;box-sizing:border-box}
   .burger{width:40px;height:40px;border-radius:11px}
   .burger i{inset-inline:10px}
-  .brand__mark{width:54px;height:41px}
+  .brand__mark{width:54px;height:41px;flex:none}
   .hero__card{padding:16px;margin-top:18px}
   .stats b{font-size:26px}
 }
@@ -478,3 +478,23 @@ h2.display{line-height:1.3}
 /* logo plates: keep artwork off the tile edges */
 .foot__logo{padding:10px;box-sizing:border-box;background-origin:content-box;background-clip:border-box}
 .side .brand__mark{padding:10px;box-sizing:border-box;background-origin:content-box;background-clip:border-box}
+
+/* ---------- footer: base classes + compact mobile layout ---------- */
+.foot__brand .brand{display:inline-block;margin-bottom:16px}
+.foot__note{max-width:34ch;font-size:13.5px;line-height:1.8;margin:0;color:inherit}
+.foot__col a{color:rgba(255,255,255,.72)}
+
+@media (max-width:760px){
+  .foot{padding:26px 0 16px;font-size:15px}
+  .foot__grid{grid-template-columns:1fr 1fr;gap:20px 18px;align-items:start}
+  .foot__brand{grid-column:1 / -1}
+  .foot__brand .brand{margin-bottom:8px}
+  .foot__logo{width:126px;height:95px;margin-bottom:0;border-radius:9px}
+  .foot__note{max-width:none;font-size:14.5px;line-height:1.6;margin:8px 0 0;color:rgba(255,255,255,.62)}
+  .foot h4{font-size:12px;letter-spacing:.12em;margin:0 0 4px;color:var(--gold);font-weight:600}
+  .foot ul{gap:0}
+  .foot__col a{display:block;min-height:0;padding:7px 0;font-size:14.5px;line-height:1.35}
+  .foot__bottom{margin-top:18px;padding-top:12px;display:block;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.45)}
+  .foot__bottom span{display:block}
+  .foot__bottom span+span{margin-top:6px;font-size:10.5px;letter-spacing:.1em;color:rgba(255,255,255,.32)}
+}
