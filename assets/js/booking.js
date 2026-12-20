@@ -1,9 +1,13 @@
-/* DENT ONE — booking request wizard (pending until admin approval). */
+/* SMILE UP — booking request wizard.
+   Live mode (Firestore) as soon as firebase-config.js holds a real project;
+   otherwise the localStorage demo store, exactly as before. */
 (function () {
   'use strict';
   var D = window.D, ar = D.lang === 'ar';
   var KEY = 'dentone:draft';
+  var API = null;
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   function draft() {
     try { return JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
@@ -19,11 +23,11 @@
     return true;
   }
   function stepMark(n) {
-    var steps = $$('.steps li');
-    steps.forEach(function (li, i) { li.removeAttribute('aria-current'); if (i === n) { li.setAttribute('aria-current', 'step'); } });
+    $$('.steps li').forEach(function (li, i) {
+      li.removeAttribute('aria-current');
+      if (i === n) { li.setAttribute('aria-current', 'step'); }
+    });
   }
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-
   function slots() {
     var out = [], s = D.settings().slotMinutes || 30;
     for (var m = 10 * 60; m <= 20 * 60; m += s) {
@@ -40,13 +44,33 @@
     }
     return out;
   }
-  function taken(date) {
+  function takenLocal(date) {
     return D.state.bookings.filter(function (b) {
-      return b.date === date && b.status !== 'rejected';
+      return b.date === date && b.status !== 'rejected' && b.status !== 'cancelled';
     }).map(function (b) { return b.time; });
   }
+  function uniq(a) {
+    return a.filter(function (v, i) { return a.indexOf(v) === i; });
+  }
+  function label(btn, text, busy) {
+    if (!btn.dataset.label) { btn.dataset.label = btn.textContent; }
+    btn.textContent = text;
+    btn.disabled = !!busy;
+    btn.classList[busy ? 'add' : 'remove']('is-busy');
+  }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  var started = false, domReady = false, apiSettled = false;
+  function start() {
+    if (started || !domReady || !apiSettled) { return; }
+    started = true;
+    try { boot(); } catch (e) { if (window.console) { console.error(e); } }
+  }
+  document.addEventListener('DOMContentLoaded', function () { domReady = true; start(); });
+  (window.DENT_FB ? window.DENT_FB.ready : Promise.resolve(null)).then(function (api) {
+    API = api; apiSettled = true; start();
+  });
+
+  function boot() {
     var page = document.body.getAttribute('data-page');
 
     if (page === 'booking-service') {
@@ -99,15 +123,30 @@
       dayWrap.innerHTML = dayList.map(function (iso) {
         return '<label class="choice__item' + (d3.date === iso ? ' sel' : '') + '" style="padding:12px 14px"><input type="radio" name="date" value="' + iso + '"' + (d3.date === iso ? ' checked' : '') + '><span><strong>' + D.date(iso) + '</strong></span></label>';
       }).join('');
-      function paintSlots(date) {
-        var busy = taken(date);
+
+      function paint(list, note) {
+        var sel = draft().time;
         slotWrap.innerHTML = slots().map(function (t) {
-          var off = busy.indexOf(t) > -1;
-          return '<label class="choice__item' + (d3.time === t && !off ? ' sel' : '') + '" style="padding:10px 12px;' + (off ? 'opacity:.45;cursor:not-allowed' : '') + '">' +
-            '<input type="radio" name="time" value="' + t + '"' + (off ? ' disabled' : (d3.time === t ? ' checked' : '')) + '><span><strong>' + D.time(t) + '</strong></span></label>';
-        }).join('');
+          var off = list.indexOf(t) > -1;
+          return '<label class="choice__item' + (sel === t && !off ? ' sel' : '') + '" style="padding:10px 12px;' + (off ? 'opacity:.45;cursor:not-allowed' : '') + '">' +
+            '<input type="radio" name="time" value="' + t + '"' + (off ? ' disabled' : (sel === t ? ' checked' : '')) + '><span><strong>' + D.time(t) + '</strong></span></label>';
+        }).join('') + (note ? '<p class="hint" style="grid-column:1/-1;margin-top:6px;font-size:12.5px;color:var(--muted)">' + D.esc(note) + '</p>' : '');
       }
-      if (d3.date) { paintSlots(d3.date); } else { slotWrap.innerHTML = '<p class="hint" style="color:var(--muted);font-size:13px">' + (ar ? 'اختر يوم الأول.' : 'Pick a day first.') + '</p>'; }
+
+      function paintSlots(date) {
+        var local = takenLocal(date);
+        if (!API) { paint(local, ''); return; }
+        slotWrap.innerHTML = '<p class="hint" style="grid-column:1/-1;color:var(--muted);font-size:13px">' + (ar ? 'بنجيب المواعيد المتاحة…' : 'Checking availability…') + '</p>';
+        API.takenSlots(date).then(function (live) {
+          paint(uniq(local.concat(live)), '');
+        }).catch(function () {
+          paint(local, ar ? 'تعذر تحديث المواعيد المحجوزة — الأوقات المعروضة محلية.' : 'Could not refresh taken slots — showing local availability.');
+        });
+      }
+
+      if (d3.date) { paintSlots(d3.date); }
+      else { slotWrap.innerHTML = '<p class="hint" style="color:var(--muted);font-size:13px">' + (ar ? 'اختر يوم الأول.' : 'Pick a day first.') + '</p>'; }
+
       dayWrap.addEventListener('change', function (e) {
         if (e.target.name !== 'date') { return; }
         $$('.choice__item', dayWrap).forEach(function (l) { l.classList.remove('sel'); });
@@ -134,7 +173,7 @@
       if (!need(d4.date && d4.time, 'booking-time.html')) { return; }
       var f = $('form');
       ['name', 'phone', 'email', 'notes'].forEach(function (k) {
-        if (d4[k]) { f.elements[k].value = d4[k]; }
+        if (d4[k] && f.elements[k]) { f.elements[k].value = d4[k]; }
       });
       $('#next').addEventListener('click', function () {
         var name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim();
@@ -163,57 +202,125 @@
       $('[data-summary]').innerHTML = rows.map(function (r) {
         return '<div><dt>' + D.esc(r[0]) + '</dt><dd>' + D.esc(r[1]) + '</dd></div>';
       }).join('');
-      $('#submit').addEventListener('click', function () {
+
+      var submitBtn = $('#submit');
+      submitBtn.addEventListener('click', function () {
         var busy = D.state.bookings.filter(function (b) {
-          return b.date === d5.date && b.time === d5.time && b.status !== 'rejected';
+          return b.date === d5.date && b.time === d5.time && b.status !== 'rejected' && b.status !== 'cancelled';
         }).length;
-        if (busy) {
-          D.toast(ar ? 'الموعد ده اتحجز للتو — اختر وقت تاني' : 'That slot was just taken — pick another time');
-          setTimeout(function () { location.href = 'booking-time.html'; }, 1200);
+
+        if (!API) {
+          if (busy) {
+            D.toast(ar ? 'الموعد ده اتحجز للتو — اختر وقت تاني' : 'That slot was just taken — pick another time');
+            setTimeout(function () { location.href = 'booking-time.html'; }, 1200);
+            return;
+          }
+          var b = {
+            id: 'b' + Date.now(), ref: D.ref(), serviceId: d5.serviceId, doctorId: d5.doctorId || '',
+            date: d5.date, time: d5.time, name: d5.name, phone: d5.phone, email: d5.email || '',
+            notes: d5.notes || '', status: 'pending', createdAt: new Date().toISOString()
+          };
+          D.state.bookings.unshift(b);
+          D.save();
+          sessionStorage.removeItem(KEY);
+          location.href = 'booking-done.html?ref=' + encodeURIComponent(b.ref);
           return;
         }
-        var b = {
-          id: 'b' + Date.now(), ref: D.ref(), serviceId: d5.serviceId, doctorId: d5.doctorId || '',
-          date: d5.date, time: d5.time, name: d5.name, phone: d5.phone, email: d5.email || '',
-          notes: d5.notes || '', status: 'pending', createdAt: new Date().toISOString()
-        };
-        D.state.bookings.unshift(b);
-        D.save();
-        sessionStorage.removeItem(KEY);
-        location.href = 'booking-done.html?ref=' + b.ref;
+
+        label(submitBtn, ar ? 'بيتم إرسال الطلب…' : 'Sending…', true);
+        API.createBooking({
+          serviceId: d5.serviceId, service: svc ? D.t(svc).title : '',
+          doctorId: d5.doctorId || '', doctor: doc ? D.t(doc).name : (ar ? 'أي طبيب متاح' : 'Any available'),
+          date: d5.date, timeSlot: d5.time, patientName: d5.name, phone: d5.phone,
+          email: d5.email || '', notes: d5.notes || '', lang: ar ? 'ar' : 'en'
+        }).then(function (res) {
+          sessionStorage.removeItem(KEY);
+          location.href = 'booking-done.html?ref=' + encodeURIComponent(res.bookingId);
+        }).catch(function (err) {
+          label(submitBtn, ar ? 'تأكيد الطلب' : 'Confirm request', false);
+          var msg = err && err.message === 'SLOT_TAKEN'
+            ? (ar ? 'الموعد ده اتحجز للتو — اختر وقت تاني' : 'That slot was just taken — pick another time')
+            : (ar ? 'مش قادر أرسل الطلب دلوقتي — جرب تاني' : 'Could not send the request — try again');
+          D.toast(msg);
+          if (err && err.message === 'SLOT_TAKEN') {
+            setTimeout(function () { location.href = 'booking-time.html'; }, 1400);
+          }
+        });
       });
     }
 
     if (page === 'booking-done') {
-      var ref = D.q('ref'), b2 = D.booking(ref);
+      var ref = D.q('ref');
       $('[data-ref]').textContent = ref || '—';
-      if (b2) {
+      var copyBtn = $('[data-copy-ref]');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var text = ref || '';
+          var done = function () { D.toast(ar ? 'تم نسخ رقم الحجز' : 'Reference copied'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove(); done();
+          }
+        });
+      }
+      var paintDone = function (b2) {
+        if (!b2) { return; }
         $('[data-detail]').innerHTML =
-          '<div><dt>' + (ar ? 'الخدمة' : 'Service') + '</dt><dd>' + D.esc(D.t(D.service(b2.serviceId)).title) + '</dd></div>' +
+          '<div><dt>' + (ar ? 'الخدمة' : 'Service') + '</dt><dd>' + D.esc(b2.service || (D.service(b2.serviceId) ? D.t(D.service(b2.serviceId)).title : '—')) + '</dd></div>' +
           '<div><dt>' + (ar ? 'الموعد' : 'Slot') + '</dt><dd>' + D.esc(D.date(b2.date) + ' · ' + D.time(b2.time)) + '</dd></div>' +
           '<div><dt>' + (ar ? 'الحالة' : 'Status') + '</dt><dd><span class="' + D.status(b2.status).cls + '">' + D.esc(D.status(b2.status).label) + '</span></dd></div>';
-      }
+      };
+      if (API && ref) { API.findBooking(ref).then(paintDone).catch(function () {}); }
+      else { paintDone(D.booking(ref)); }
     }
 
     if (page === 'booking-status') {
       var form = $('form');
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var refv = form.elements.ref.value.trim().toUpperCase();
-        var b3 = D.booking(refv);
-        var out = $('#result');
-        if (!b3) {
-          out.innerHTML = '<div class="empty">' + (ar ? 'مفيش طلب بالرقم ده. راجع الرقم من رسالة التأكيد.' : 'No request with that reference. Check the number from your confirmation.') + '</div>';
+      var out = $('#result');
+      var btn = form.querySelector('button[type="submit"]');
+
+      function show(list) {
+        if (!list.length) {
+          out.innerHTML = '<div class="empty">' + (ar ? 'مفيش طلب بالبيانات دي. راجع رقم الحجز أو رقم الموبايل.' : 'No request matches that. Check the reference or the phone number.') + '</div>';
           return;
         }
-        var st = D.status(b3.status);
-        out.innerHTML = '<div class="panel"><div class="panel__head"><h3>' + D.esc(b3.ref) + '</h3><span class="' + st.cls + '">' + D.esc(st.label) + '</span></div>' +
-          '<dl class="spec"><div><dt>' + (ar ? 'الاسم' : 'Name') + '</dt><dd>' + D.esc(b3.name) + '</dd></div>' +
-          '<div><dt>' + (ar ? 'الخدمة' : 'Service') + '</dt><dd>' + D.esc(D.t(D.service(b3.serviceId)).title) + '</dd></div>' +
-          '<div><dt>' + (ar ? 'الطبيب' : 'Doctor') + '</dt><dd>' + D.esc(b3.doctorId ? D.t(D.doctor(b3.doctorId)).name : (ar ? 'أي طبيب متاح' : 'Any available')) + '</dd></div>' +
-          '<div><dt>' + (ar ? 'الموعد' : 'Slot') + '</dt><dd>' + D.esc(D.date(b3.date) + ' · ' + D.time(b3.time)) + '</dd></div></dl>' +
-          '<p class="hint" style="margin-top:14px;font-size:12.5px;color:var(--muted)">' + (ar ? 'ده عرض تجريبي: الحالة بتتغير من لوحة الإدارة.' : 'Demo only: the status changes from the admin dashboard.') + '</p></div>';
+        out.innerHTML = list.map(function (b3) {
+          var st = D.status(b3.status);
+          var svcName = b3.service || (D.service(b3.serviceId) ? D.t(D.service(b3.serviceId)).title : '—');
+          var docName = b3.doctor || (b3.doctorId && D.doctor(b3.doctorId) ? D.t(D.doctor(b3.doctorId)).name : (ar ? 'أي طبيب متاح' : 'Any available'));
+          return '<div class="panel" style="margin-bottom:14px"><div class="panel__head"><h3>' + D.esc(b3.ref) + '</h3><span class="' + st.cls + '">' + D.esc(st.label) + '</span></div>' +
+            '<dl class="spec"><div><dt>' + (ar ? 'الاسم' : 'Name') + '</dt><dd>' + D.esc(b3.name) + '</dd></div>' +
+            '<div><dt>' + (ar ? 'الخدمة' : 'Service') + '</dt><dd>' + D.esc(svcName) + '</dd></div>' +
+            '<div><dt>' + (ar ? 'الطبيب' : 'Doctor') + '</dt><dd>' + D.esc(docName) + '</dd></div>' +
+            '<div><dt>' + (ar ? 'الموعد' : 'Slot') + '</dt><dd>' + D.esc(D.date(b3.date) + ' · ' + D.time(b3.time)) + '</dd></div></dl></div>';
+        }).join('') + '<p class="hint" style="margin-top:4px;font-size:12.5px;color:var(--muted)">' +
+          (ar ? 'الحالة بتتحدّث من العيادة. لو محتاج تعديل، كلمنا من صفحة التواصل.' : 'The clinic updates this status. Need a change? Use the contact page.') + '</p>';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var refv = (form.elements.ref.value || '').trim().toUpperCase();
+        var phone = (form.elements.phone ? form.elements.phone.value : '').trim();
+        if (!refv || !phone) {
+          out.innerHTML = '<div class="empty">' + (ar ? 'اكتب رقم الحجز ورقم الموبايل اللي حجزت بيه — الاتنين مع بعض.' : 'Enter both your booking reference and the phone number you booked with.') + '</div>';
+          return;
+        }
+        if (!API) {
+          var list = D.state.bookings.filter(function (b) {
+            return refv && b.ref.toUpperCase() === refv && b.phone.replace(/\s/g, '') === phone.replace(/\s/g, '');
+          });
+          show(list);
+          return;
+        }
+        label(btn, ar ? 'بندور…' : 'Searching…', true);
+        var job = API.findBookingForPatient(refv, phone).then(function (b) { return b ? [b] : []; });
+        job.then(function (rows) { label(btn, '', false); show(rows); })
+          .catch(function () { label(btn, '', false); D.toast(ar ? 'تعذر البحث دلوقتي — جرب تاني' : 'Search failed — try again'); });
       });
     }
-  });
+  }
 })();

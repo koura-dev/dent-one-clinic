@@ -1,4 +1,4 @@
-/* DENT ONE — core: demo store, language helpers, small UI utilities. */
+/* SMILE UP — core: demo store, language helpers, small UI utilities. */
 (function () {
   'use strict';
   var KEY = 'dentone:state:v1';
@@ -70,14 +70,31 @@
       var ap2 = h < 12 ? 'AM' : 'PM'; return (h % 12 || 12) + ':' + m + ' ' + ap2;
     },
     status: function (s) {
+      /* the demo store says approved/rejected, Firestore says confirmed/cancelled */
       var map = {
         pending: { ar: 'بانتظار الموافقة', en: 'Pending' },
-        approved: { ar: 'مؤكد', en: 'Approved' },
-        rejected: { ar: 'مرفوض', en: 'Rejected' },
+        approved: { ar: 'مؤكد', en: 'Confirmed' },
+        confirmed: { ar: 'مؤكد', en: 'Confirmed' },
+        rejected: { ar: 'ملغي', en: 'Cancelled' },
+        cancelled: { ar: 'ملغي', en: 'Cancelled' },
         done: { ar: 'تم', en: 'Completed' }
       };
       var v = map[s] || map.pending;
-      return { label: v[LANG] || v.ar, cls: 'pill pill--' + s };
+      var cls = (s === 'approved' || s === 'confirmed') ? 'approved' : (s === 'rejected' || s === 'cancelled') ? 'rejected' : s;
+      return { label: v[LANG] || v.ar, cls: 'pill pill--' + cls };
+    },
+    /* confirm/cancel state in one word, whichever vocabulary wrote it */
+    state: function (s) {
+      if (s === 'confirmed' || s === 'approved') { return 'approved'; }
+      if (s === 'cancelled' || s === 'rejected') { return 'rejected'; }
+      return s || 'pending';
+    },
+    /* wa.me link; Egyptian numbers stored as 01xxxxxxxxx need the 20 prefix */
+    wa: function (phone, text) {
+      var d = String(phone || '').replace(/[^0-9]/g, '');
+      if (d.indexOf('00') === 0) { d = d.slice(2); }
+      else if (d.charAt(0) === '0') { d = '20' + d.slice(1); }
+      return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : '');
     },
     toast: function (msg) {
       var el = document.querySelector('.toast');
