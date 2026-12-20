@@ -435,3 +435,27 @@ h2.display{line-height:1.3}
   .side .brand__mark{width:40px;height:30px;background-image:var(--mark);background-color:transparent;border-radius:0}
   .foot__logo{width:150px;height:113px}
 }
+
+/* ---------- mobile design pass: type ramp, denser cards, balanced header ---------- */
+@media (max-width:760px){
+  body{font-size:17px;line-height:1.75}
+  .hero{padding:26px 0 30px}
+  .hero h1{font-size:clamp(36px,10.2vw,46px);line-height:1.22;margin-top:12px}
+  .hero .lead{font-size:17px;line-height:1.65;margin-top:14px}
+  h2.display{font-size:clamp(27px,7.6vw,34px);line-height:1.28}
+  .kicker{font-size:13.5px}
+  .card{padding:15px 15px 12px}
+  .card h3{font-size:18px;margin-bottom:5px}
+  .card p{font-size:15.5px;line-height:1.6}
+  .card__link{margin-top:6px;font-size:14.5px}
+  .ico-badge{width:38px;height:38px;margin-bottom:10px}
+  .grid--3,.grid--2{gap:10px}
+  .head__in{gap:10px}
+  .head__act{display:flex;align-items:center;gap:8px}
+  .head__act .btn{display:inline-flex;min-height:40px;padding:9px 13px;font-size:14px}
+  .lang{padding:6px 11px;font-size:12.5px}
+  .burger{width:40px;height:40px}
+  .brand__mark{width:54px;height:41px}
+  .hero__card{padding:16px;margin-top:18px}
+  .stats b{font-size:26px}
+}
