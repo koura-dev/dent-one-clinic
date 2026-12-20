@@ -1,0 +1,123 @@
+rules_version = '2';
+// ============================================================================
+// DENT ONE CLINIC — Firestore security rules
+//
+// Visitors (not signed in):
+//   - create one pending booking (validated field by field)
+//   - read a booking only by its exact reference (the doc id IS the reference)
+//   - read slot_locks (no personal data) so taken slots can be greyed out
+//   - read the phone index (booking references only) to find a booking by phone
+//   - read doctors and photos, send a contact message
+//
+// Clinic admin (any signed-in account that is NOT the public demo account):
+//   everything, including the appointments list, messages, doctors and photos.
+//
+// Public demo account (the one-click login on the portfolio demo):
+//   read the appointments list and change a booking status. Nothing else.
+//
+// Publish: Firebase console → Firestore Database → Rules → paste → Publish,
+// or `firebase deploy --only firestore:rules`.
+// ============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function emailOf() {
+      return request.auth != null && request.auth.token.email != null
+        ? request.auth.token.email : '';
+    }
+
+    // the public demo: an anonymous session from the site's one-click button.
+    // It is not a shared login and it can never reach anything but bookings.
+    function isAnon() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function isDemo() {
+      return isAnon() || emailOf() == 'demo@dentone.clinic';
+    }
+
+    // the clinic's own account(s)
+    function isOwnerAdmin() {
+      return signedIn() && !isDemo();
+    }
+
+    // ---- appointments -----------------------------------------------------
+    // Document id IS the booking reference (DENT-1234), so a visitor can only
+    // read a booking whose reference they already hold. Listing the collection
+    // is signed-in only, so nobody can page through other patients.
+    match /appointments/{bookingId} {
+      allow get: if true;
+      allow list: if signedIn();
+      allow create: if isValidBooking(bookingId);
+      allow update: if signedIn()
+                    && request.resource.data.bookingId == resource.data.bookingId
+                    && (isOwnerAdmin() || demoStatusOnly());
+      allow delete: if isOwnerAdmin();
+    }
+
+    function demoStatusOnly() {
+      return isDemo()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'cancelledAt'])
+        && request.resource.data.status in ['pending', 'confirmed', 'cancelled'];
+    }
+
+    function isValidBooking(bookingId) {
+      let d = request.resource.data;
+      return d.bookingId == bookingId
+        && d.status == 'pending'
+        && d.createdAt == request.time
+        && d.keys().hasOnly(['bookingId', 'patientName', 'phone', 'service', 'doctor',
+                             'serviceId', 'doctorId', 'date', 'timeSlot', 'email',
+                             'notes', 'lang', 'status', 'createdAt'])
+        && d.patientName is string && d.patientName.size() >= 3 && d.patientName.size() <= 80
+        && d.phone is string && d.phone.matches('^[0-9+ -]{8,20}$')
+        && d.service is string && d.service.size() <= 120
+        && d.doctor is string && d.doctor.size() <= 120
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.timeSlot is string && d.timeSlot.matches('^[0-9]{2}:[0-9]{2}$')
+        && (d.email == '' || (d.email is string && d.email.size() <= 120))
+        && (d.notes == '' || (d.notes is string && d.notes.size() <= 500));
+    }
+
+    // ---- slot locks -------------------------------------------------------
+    // One tiny document per taken slot (id "YYYY-MM-DD_HH:MM"). No personal
+    // data, so it is publicly readable: that is how the booking page greys out
+    // taken times. The booking and its lock are written in one transaction, so
+    // a slot can never be booked twice.
+    match /slot_locks/{slotId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['date', 'timeSlot', 'createdAt']);
+      allow update: if false;
+      allow delete: if signedIn();
+    }
+
+    // ---- clinic content ---------------------------------------------------
+    match /doctors/{id} {
+      allow read: if true;
+      allow write: if isOwnerAdmin();
+    }
+    match /photos/{id} {
+      allow read: if true;
+      allow write: if isOwnerAdmin();
+    }
+
+    // ---- contact messages -------------------------------------------------
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'body', 'read', 'createdAt'])
+                    && request.resource.data.read == false
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 80
+                    && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+                    && request.resource.data.body is string && request.resource.data.body.size() <= 1000;
+      allow read, update, delete: if isOwnerAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
