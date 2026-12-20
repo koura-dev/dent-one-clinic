@@ -338,7 +338,9 @@ textarea{min-height:110px;resize:vertical}
 .foot .brand__word b{color:#fff}
 .foot .brand__word small{color:#A9B6CC}
 .foot__logo{display:block;width:150px;height:96px;background:var(--logo) center/contain no-repeat;background-color:#fff;border-radius:8px;padding:6px;margin-bottom:16px}
-.side .brand__mark{width:34px;height:34px;background-color:#fff;border-radius:6px;padding:2px}
-.side .brand__word b{color:#fff}
-.side .brand__word small{color:#A9B6CC}
+.side .brand{display:flex;align-items:center;gap:13px;padding:6px 4px 16px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.side .brand__mark{width:44px;height:44px;background-color:#fff;border-radius:11px;padding:7px;box-sizing:border-box}
+.side .brand__word{gap:3px}
+.side .brand__word b{color:#fff;font-size:16px;letter-spacing:.05em;line-height:1.15}
+.side .brand__word small{color:#A9B6CC;font-size:9px;letter-spacing:.26em;line-height:1.2}
 @media (max-width:760px){.brand__mark{width:34px;height:34px}}
