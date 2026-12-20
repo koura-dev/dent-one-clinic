@@ -8,7 +8,7 @@ window.DENT_SEED = {
     taglineAr: "طب أسنان دقيق، بتجربة هادية.", taglineEn: "Precise dentistry, calmly delivered.",
     phone: "", whatsapp: "", address: "", mapUrl: "",
     hours: [
-      { dAr: "السبت — الخميس", dEn: "Sat — Thu", hAr: "١٠:٠٠ ص — ٩:٠٠ م", hEn: "10:00 — 21:00" },
+      { dAr: "السبت — الخميس", dEn: "Sat — Thu", hAr: "10:00 ص — 9:00 م", hEn: "10:00 — 21:00" },
       { dAr: "الجمعة", dEn: "Friday", hAr: "مغلق", hEn: "Closed" }
     ],
     slotMinutes: 30,
@@ -45,8 +45,8 @@ window.DENT_SEED = {
   ],
   bookings: [
     { id: "b1", ref: "DO-4F2K", serviceId: "s2", doctorId: "d2", date: "", time: "11:00", name: "مريض تجريبي", phone: "01000000000", email: "", notes: "", status: "pending", createdAt: "" },
-    { id: "b2", ref: "DO-7Q9M", serviceId: "s1", doctorId: "d1", date: "", time: "13:30", name: "مريض تجريبي ٢", phone: "01100000000", email: "", notes: "", status: "approved", createdAt: "" },
-    { id: "b3", ref: "DO-1Z3P", serviceId: "s4", doctorId: "d3", date: "", time: "16:00", name: "مريض تجريبي ٣", phone: "01200000000", email: "", notes: "", status: "rejected", createdAt: "" }
+    { id: "b2", ref: "DO-7Q9M", serviceId: "s1", doctorId: "d1", date: "", time: "13:30", name: "مريض تجريبي 2", phone: "01100000000", email: "", notes: "", status: "approved", createdAt: "" },
+    { id: "b3", ref: "DO-1Z3P", serviceId: "s4", doctorId: "d3", date: "", time: "16:00", name: "مريض تجريبي 3", phone: "01200000000", email: "", notes: "", status: "rejected", createdAt: "" }
   ],
   messages: [
     { id: "m1", name: "زائر تجريبي", phone: "01000000000", email: "", body: "عايز أعرف مواعيد العمل وأسعار الكشف.", createdAt: "", read: false }
