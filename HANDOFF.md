@@ -8,7 +8,7 @@ Live site (GitHub Pages, branch `main`, site root):
 Repo: https://github.com/qoura12/dent-one-clinic
 
 ## How the site is generated
-The 42 HTML pages are produced by a small Python 3 (standard library only) generator that lives **outside** the repo, in the agent sandbox at `/tmp/dent`:
+The 42 HTML pages are produced by a small Python 3 (standard library only) generator that lives **outside** the repo, in a working copy (path used so far: `/tmp/dent`):
 
 - `run.py` — writes every page: 15 Arabic at the repo root, 15 English under `en/`, 12 admin pages under `admin/`
 - `build.py` — shared `<head>`, header/nav/drawer, footer markup, and `ASSETV`
@@ -28,9 +28,9 @@ Brand rule: the supplied logo lockup is used as-is. Never redraw, recolour or cr
 `ASSETV` in `build.py` and `pages_admin.py` (currently `20261220e`) is appended as `?v=...` to `style.css` and to every script tag on every page. **Bump both constants and rebuild on every deploy**, otherwise his phone keeps serving the cached old CSS/JS and he reports the old build as broken.
 
 ## Deploy and verify
-There are no git credentials in the agent sandbox, so deploys go through the GitHub web UI in the cloud browser, signed in as qoura12:
+No git credentials are available here, so deploys were done through the GitHub web UI, signed in as qoura12:
 
-- upload page https://github.com/qoura12/dent-one-clinic/upload/main (also `/upload/main/en`, `/upload/main/assets/css`, `/upload/main/assets/js`, `/upload/main/admin`): attach the file to the page's file input with `DataTransfer` + `File` + `dispatchEvent(new Event('change'))`, wait for the file to appear in the list, then click **Commit changes**
+- upload page https://github.com/qoura12/dent-one-clinic/upload/main (also `/upload/main/en`, `/upload/main/assets/css`, `/upload/main/assets/js`, `/upload/main/admin`): add the file, wait for it to appear in the list, then click **Commit changes**
 - the upload page silently renames a file whose name already exists anywhere in the repo; the file editor (`/new/main?filename=...`) keeps exact names, so prefer it for text files
 
 GitHub Pages serves stale files for about 30 to 60 seconds after a commit. Verify with a cache-buster and grep for the version string, for example `curl -s "https://qoura12.github.io/dent-one-clinic/?v=$(date +%s)" | grep -o 'v=20261220e'`, then load the page in a fresh browser context with a mobile viewport (390x844 or 360x800, mobile user agent) and screenshot the part that changed.
