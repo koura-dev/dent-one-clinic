@@ -317,7 +317,7 @@ textarea{min-height:110px;resize:vertical}
   .nav,.head__act .btn{display:none}
   .burger{display:block}
   body.menu-open .drawer{display:block}
-  .drawer{position:fixed;inset-block-start:calc(var(--head) + 34px);inset-inline:0;background:#fff;border-bottom:1px solid var(--line);padding:14px var(--pad) 20px;z-index:65}
+  .drawer{position:absolute;inset-block-start:100%;inset-inline:0;background:#fff;border-bottom:1px solid var(--line);padding:14px var(--pad) 20px;z-index:65;box-shadow:0 22px 44px rgba(5,18,43,.16)}
   .drawer a{display:block;padding:12px 4px;border-bottom:1px solid var(--line);font-size:16px}
   .drawer .btn{margin-top:14px}
   .brand img{height:38px}
