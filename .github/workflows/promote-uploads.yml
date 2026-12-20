@@ -1,0 +1,66 @@
+name: promote-uploads
+
+# The GitHub upload page renames a file instead of replacing it, which left the
+# English and admin pages as stale copies named "index (4).html" and friends.
+# This one-shot job puts the newest Smile UP copy back in place under its real
+# name and removes every leftover duplicate. Run it from the Actions tab.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Promote newest copies and drop duplicates
+        run: |
+          python3 - <<'PY'
+          import os, re, glob
+
+          COPIES = re.compile(r'^(.*) \((\d+)\)(\.[A-Za-z0-9]+)$')
+          dirs = ['.', 'en', 'admin']
+          promoted, removed = [], []
+
+          for d in dirs:
+              files = [f for f in os.listdir(d) if os.path.isfile(os.path.join(d, f))]
+              groups = {}
+              for f in files:
+                  m = COPIES.match(f)
+                  if m:
+                      groups.setdefault(m.group(1) + m.group(3), []).append((int(m.group(2)), f))
+              for real, copies in groups.items():
+                  real_path = os.path.join(d, real)
+                  copies.sort(reverse=True)
+                  best = None
+                  for _, f in copies:
+                      body = open(os.path.join(d, f), encoding='utf-8', errors='ignore').read()
+                      if 'SMILE UP' in body or '20261221' in body:
+                          best = f
+                          break
+                  if best and os.path.exists(real_path):
+                      os.replace(os.path.join(d, best), real_path)
+                      promoted.append(os.path.join(d, real))
+                  for _, f in copies:
+                      p = os.path.join(d, f)
+                      if os.path.exists(p):
+                          os.remove(p)
+                          removed.append(p)
+
+          print('promoted', len(promoted))
+          for p in promoted: print('  ', p)
+          print('removed', len(removed))
+          PY
+
+      - name: Commit
+        run: |
+          git config user.name "smileup-deploy"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "nothing to change" && exit 0
+          git commit -m "Promote Smile UP pages and remove duplicate uploads"
+          git push
