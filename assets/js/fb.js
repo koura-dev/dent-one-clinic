@@ -38,11 +38,9 @@
       var el = bars[i];
       var txt = el.querySelector('[data-livebar-text]');
       if (txt) {
-        txt.textContent = LANG === 'ar'
-          ? 'نسخة استعراضية متصلة بقاعدة بيانات حية (Firebase)'
-          : 'Interactive showcase — connected to a live database (Firebase)';
+        txt.textContent = '';
       }
-      if (on) { el.removeAttribute('hidden'); } else { el.setAttribute('hidden', ''); }
+      el.setAttribute('hidden', '');
     }
   }
   FB.liveBar = liveBar;
@@ -109,7 +107,7 @@
 
     api.createBooking = async function (rec) {
       for (var attempt = 0; attempt < 4; attempt++) {
-        var bookingId = 'DENT-' + String(Math.floor(1000 + Math.random() * 9000));
+        var bookingId = 'SMILE-' + String(Math.floor(1000 + Math.random() * 9000));
         try {
           await fs.runTransaction(db, async function (tx) {
             var lockRef = fs.doc(db, 'slot_locks', rec.date + '_' + rec.timeSlot);
@@ -211,7 +209,6 @@
     api.markMessageRead = function (id) { return fs.updateDoc(fs.doc(db, 'messages', id), { read: true }); };
 
     /* ---- auth ----------------------------------------------------------- */
-    api.signInAnon = function () { return au.signInAnonymously(auth); };
     api.signIn = function (email, password) { return au.signInWithEmailAndPassword(auth, email, password); };
     api.signOut = function () { return au.signOut(auth); };
     api.currentUser = function () { return auth.currentUser; };
