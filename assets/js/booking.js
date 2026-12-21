@@ -111,7 +111,8 @@
         if (e.target.name !== 'service') { return; }
         $$('.choice__item', wrap).forEach(function (l) { l.classList.remove('sel'); });
         e.target.closest('.choice__item').classList.add('sel');
-        setDraft({ serviceId: e.target.value });
+        var chosen = LIVE.services.filter(function (x) { return x.id === e.target.value; })[0];
+        setDraft({ serviceId: e.target.value, serviceTitle: chosen ? D.t(chosen).title : '' });
       });
       $('#next').addEventListener('click', function () {
         if (!draft().serviceId) { D.toast(ar ? 'اختر الخدمة الأول' : 'Choose a service first'); return; }
@@ -258,7 +259,7 @@
 
         label(submitBtn, ar ? 'بيتم إرسال الطلب…' : 'Sending…', true);
         API.createBooking({
-          serviceId: d5.serviceId, service: svc ? D.t(svc).title : '',
+          serviceId: d5.serviceId, service: svc ? D.t(svc).title : (d5.serviceTitle || ''),
           doctorId: d5.doctorId || '', doctor: doc ? D.t(doc).name : (ar ? 'أي طبيب متاح' : 'Any available'),
           date: d5.date, timeSlot: d5.time, patientName: d5.name, phone: d5.phone,
           email: d5.email || '', notes: d5.notes || '', lang: ar ? 'ar' : 'en'
