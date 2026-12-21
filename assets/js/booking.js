@@ -1,11 +1,21 @@
 /* SMILE UP — booking request wizard.
-   Live mode (Firestore) as soon as firebase-config.js holds a real project;
-   otherwise the localStorage demo store, exactly as before. */
+   Services and doctors come from Firestore. When the clinic has not added any
+   yet, the step shows an empty state instead of an invented list. */
 (function () {
   'use strict';
   var D = window.D, ar = D.lang === 'ar';
   var KEY = 'dentone:draft';
   var API = null;
+  var LIVE = { services: [], doctors: [] };
+  var repaint = {};
+  function svcShape(s) {
+    if (s && s.ar && s.en) { return s; }
+    return { id: s.id, icon: s.icon || 'tooth', ar: { title: s.titleAr || '', desc: s.descAr || '', detail: s.detailAr || s.descAr || '' }, en: { title: s.titleEn || s.titleAr || '', desc: s.descEn || s.descAr || '', detail: s.detailEn || s.descEn || s.descAr || '' } };
+  }
+  function docShape2(d) {
+    if (d && d.ar && d.en) { return d; }
+    return { id: d.id, ar: { name: d.nameAr || '', role: d.roleAr || '' }, en: { name: d.nameEn || d.nameAr || '', role: d.roleEn || d.roleAr || '' } };
+  }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -72,16 +82,31 @@
 
   function boot() {
     var page = document.body.getAttribute('data-page');
+    if (API && API.watchServices && !boot.wired) {
+      boot.wired = true;
+      API.watchServices(function (rows) { LIVE.services = rows.map(svcShape); if (repaint.services) { repaint.services(); } }, function () {});
+      API.watchDoctors(function (rows) { LIVE.doctors = rows.map(docShape2); if (repaint.doctors) { repaint.doctors(); } }, function () {});
+    }
 
     if (page === 'booking-service') {
       stepMark(0);
       var d = draft();
       var wrap = $('[data-list]');
-      wrap.innerHTML = D.state.services.map(function (s) {
-        var t = D.t(s);
-        return '<label class="choice__item' + (d.serviceId === s.id ? ' sel' : '') + '"><input type="radio" name="service" value="' + s.id + '"' + (d.serviceId === s.id ? ' checked' : '') + '>' +
-          '<span><strong>' + D.esc(t.title) + '</strong><span>' + D.esc(t.desc) + '</span></span></label>';
-      }).join('');
+      repaint.services = function () {
+        var dd = draft();
+        if (!LIVE.services.length) {
+          wrap.innerHTML = '<div class="empty" style="padding:26px;border:1px dashed rgba(27,95,224,.35);border-radius:14px;color:var(--muted);font-size:14px;text-align:center">' +
+            (ar ? 'لسه مفيش خدمات مضافة، فالحجز مش متاح دلوقتي. الخدمات بتتضاف من لوحة الإدارة.' : 'No services have been added yet, so booking is not open. Services are added from the dashboard.') + '</div>';
+          var nx = $('#next'); if (nx) { nx.setAttribute('disabled', ''); }
+          return;
+        }
+        wrap.innerHTML = LIVE.services.map(function (s) {
+          var t = D.t(s);
+          return '<label class="choice__item' + (dd.serviceId === s.id ? ' sel' : '') + '"><input type="radio" name="service" value="' + s.id + '"' + (dd.serviceId === s.id ? ' checked' : '') + '>' +
+            '<span><strong>' + D.esc(t.title) + '</strong><span>' + D.esc(t.desc) + '</span></span></label>';
+        }).join('');
+      };
+      repaint.services();
       wrap.addEventListener('change', function (e) {
         if (e.target.name !== 'service') { return; }
         $$('.choice__item', wrap).forEach(function (l) { l.classList.remove('sel'); });
@@ -99,13 +124,17 @@
       if (!need(draft().serviceId, 'booking.html')) { return; }
       var d2 = draft();
       var wrap2 = $('[data-list]');
+      repaint.doctors = function () {
+      var d3 = draft();
       var opts = [{ id: '', ar: 'أي طبيب متاح', en: 'Any available doctor', arSub: 'نحدد الطبيب حسب الموعد', enSub: 'We assign the doctor by slot' }]
-        .concat(D.state.doctors.map(function (x) { var t = D.t(x); return { id: x.id, ar: t.name, en: t.name, arSub: t.role, enSub: t.role }; }));
+        .concat(LIVE.doctors.map(function (x) { var t = D.t(x); return { id: x.id, ar: t.name, en: t.name, arSub: t.role, enSub: t.role }; }));
       wrap2.innerHTML = opts.map(function (o) {
-        var sel = (d2.doctorId || '') === o.id;
+        var sel = (d3.doctorId || '') === o.id;
         return '<label class="choice__item' + (sel ? ' sel' : '') + '"><input type="radio" name="doctor" value="' + o.id + '"' + (sel ? ' checked' : '') + '>' +
           '<span><strong>' + D.esc(ar ? o.ar : o.en) + '</strong><span>' + D.esc(ar ? o.arSub : o.enSub) + '</span></span></label>';
       }).join('');
+      };
+      repaint.doctors();
       wrap2.addEventListener('change', function (e) {
         if (e.target.name !== 'doctor') { return; }
         $$('.choice__item', wrap2).forEach(function (l) { l.classList.remove('sel'); });
