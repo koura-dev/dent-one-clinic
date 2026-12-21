@@ -371,6 +371,24 @@
     });
   }
 
+  /* the page has an "add" button; in live mode the form is injected, so the
+     button has to open it - otherwise it looks dead */
+  function wireAddToggle(form, onDone) {
+    form.hidden = true;
+    var btn = $('[data-add]');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        form.hidden = !form.hidden;
+        if (!form.hidden) {
+          try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { form.scrollIntoView(); }
+          var first = form.querySelector('input');
+          if (first) { first.focus(); }
+        }
+      });
+    }
+    return function () { form.hidden = true; };
+  }
+
   function pageDoctors() {
     function paintLocal() {
       $('[data-list]').innerHTML = D.state.doctors.map(function (x) {
@@ -419,6 +437,7 @@
       '</div><button class="btn btn--gold" type="submit">' + (ar ? 'إضافة' : 'Add') + '</button>';
     var host = $('[data-list]');
     if (host && host.parentNode) { host.parentNode.insertBefore(form, host); }
+    var hideDocForm = wireAddToggle(form);
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -431,7 +450,7 @@
         roleAr: f.roleAr.value.trim(), roleEn: (f.roleEn.value || f.roleAr.value).trim(),
         photo: f.photo.value.trim()
       }).then(function () {
-        form.reset(); btn.disabled = false; D.toast(ar ? 'تمت الإضافة' : 'Added');
+        form.reset(); btn.disabled = false; hideDocForm(); D.toast(ar ? 'تمت الإضافة' : 'Added');
       }).catch(function () { btn.disabled = false; D.toast(ar ? 'تعذر الحفظ' : 'Could not save'); });
     });
 
@@ -498,6 +517,7 @@
       '</div><button class="btn btn--gold" type="submit">' + (ar ? 'إضافة' : 'Add') + '</button>';
     var host = $('[data-list]');
     if (host && host.parentNode) { host.parentNode.insertBefore(form, host); }
+    var hidePhotoForm = wireAddToggle(form);
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -509,7 +529,7 @@
         url: f.url.value.trim(),
         captionAr: f.captionAr.value.trim() || (ar ? 'صورة العيادة' : 'Clinic photo'),
         captionEn: f.captionEn.value.trim() || f.captionAr.value.trim() || 'Clinic photo'
-      }).then(function () { form.reset(); btn.disabled = false; D.toast(ar ? 'تمت الإضافة' : 'Added'); })
+      }).then(function () { form.reset(); btn.disabled = false; hidePhotoForm(); D.toast(ar ? 'تمت الإضافة' : 'Added'); })
         .catch(function () { btn.disabled = false; D.toast(ar ? 'تعذر الحفظ' : 'Could not save'); });
     });
 
