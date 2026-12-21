@@ -176,7 +176,17 @@
       return true;
     };
 
-    /* ---- doctors / photos ---------------------------------------------- */
+    /* ---- services / doctors / photos ----------------------------------- */
+    api.watchServices = function (cb, onErr) {
+      return fs.onSnapshot(fs.query(fs.collection(db, 'services')), function (snap) {
+        var rows = [];
+        snap.forEach(function (d) { rows.push(Object.assign({ id: d.id }, d.data())); });
+        cb(rows);
+      }, function (err) { if (onErr) { onErr(err); } });
+    };
+    api.addService = function (doc) { return fs.addDoc(fs.collection(db, 'services'), Object.assign({ createdAt: fs.serverTimestamp() }, doc)); };
+    api.deleteService = function (id) { return fs.deleteDoc(fs.doc(db, 'services', id)); };
+
     api.watchDoctors = function (cb, onErr) {
       return fs.onSnapshot(fs.query(fs.collection(db, 'doctors')), function (snap) {
         var rows = [];
