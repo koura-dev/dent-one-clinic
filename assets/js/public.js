@@ -1,11 +1,11 @@
-/* SMILE UP — public site renderers. Lists come from the demo store so admin edits show here. */
+/* SMILE UP — public site renderers. Services, doctors, gallery and reviews come from Firestore; when a collection is empty the page shows an empty state. */
 (function () {
   'use strict';
   var D = window.D, L = D.lang;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var ar = L === 'ar';
-  var LIVE = { doctors: null, photos: null };
+  var LIVE = { services: null, doctors: null, photos: null };
   var API = null;
 
   /* Firestore docs use flat bilingual fields; the demo seed nests them */
@@ -39,12 +39,22 @@
       '<a class="card__link" href="' + base + '?id=' + encodeURIComponent(s.id) + '">' + (ar ? 'التفاصيل' : 'Details') + '</a></article>';
   }
 
+  function emptyBlock(text) {
+    return '<div class="empty" style="grid-column:1/-1;padding:28px;border:1px dashed rgba(27,95,224,.35);border-radius:14px;color:var(--muted);font-size:14px;text-align:center">' + D.esc(text) + '</div>';
+  }
+
   function render() {
     $$('[data-render="services-cards"]').forEach(function (el) {
-      el.innerHTML = D.state.services.map(svcCard).join('');
+      var list = LIVE.services || [];
+      el.innerHTML = list.length ? list.map(svcCard).join('') : emptyBlock(ar ? 'لسه مفيش خدمات مضافة. الخدمات بتتضاف من لوحة الإدارة.' : 'No services added yet. Services are added from the dashboard.');
     });
     $$('[data-render="services-rows"]').forEach(function (el) {
-      el.innerHTML = D.state.services.map(function (s, i) {
+      var rowsList = LIVE.services || [];
+      if (!rowsList.length) {
+        el.innerHTML = emptyBlock(ar ? 'لسه مفيش خدمات مضافة. الخدمات بتتضاف من لوحة الإدارة.' : 'No services added yet. Services are added from the dashboard.');
+        return;
+      }
+      el.innerHTML = rowsList.map(function (s, i) {
         var t = D.t(s);
         return '<a class="row" href="service.html?id=' + encodeURIComponent(s.id) + '"><span class="row__n">' + String(i + 1).padStart(2, '0') + '</span>' +
           '<span><h3>' + D.esc(t.title) + '</h3><p>' + D.esc(t.desc) + '</p></span>' +
@@ -52,7 +62,13 @@
       }).join('');
     });
     $$('[data-render="service-detail"]').forEach(function (el) {
-      var s = D.service(D.q('id')) || D.state.services[0];
+      var s = (LIVE.services || []).filter(function (x) { return x.id === D.q('id'); })[0] || (LIVE.services || [])[0];
+      if (!s) {
+        el.innerHTML = '<p class="kicker"><b>02</b>' + (ar ? 'الخدمات' : 'Services') + '</p>' +
+          '<h1 class="display" style="margin-top:14px">' + (ar ? 'الخدمة غير متاحة' : 'Service not available') + '</h1>' +
+          emptyBlock(ar ? 'لسه مفيش خدمات مضافة. الخدمات بتتضاف من لوحة الإدارة.' : 'No services added yet. Services are added from the dashboard.');
+        return;
+      }
       var t = D.t(s);
       document.title = t.title + ' — ' + (ar ? 'سمايل أب' : 'Smile UP');
       el.innerHTML = '<p class="kicker"><b>02</b>' + (ar ? 'الخدمات' : 'Services') + '</p>' +
@@ -62,7 +78,11 @@
         '<a class="btn btn--line" href="services.html">' + (ar ? 'كل الخدمات' : 'All services') + '</a></div>';
     });
     $$('[data-render="doctors"]').forEach(function (el) {
-      var doctors = (LIVE.doctors || D.state.doctors).map(docShape);
+      var doctors = (LIVE.doctors || []).map(docShape);
+      if (!doctors.length) {
+        el.innerHTML = emptyBlock(ar ? 'لسه مفيش أطباء مضافين. الأطباء بيتضافوا من لوحة الإدارة.' : 'No doctors added yet. Doctors are added from the dashboard.');
+        return;
+      }
       el.innerHTML = doctors.map(function (d) {
         var t = D.t(d), tags = (d.tags && (d.tags[L] || d.tags.ar)) || [];
         var ph = d.photo ? '<img src="' + D.esc(d.photo) + '" alt="' + D.esc(t.name) + '" loading="lazy">' : (ar ? 'صورة الطبيب' : 'Doctor photo');
@@ -73,7 +93,13 @@
       }).join('');
     });
     $$('[data-render="doctor-detail"]').forEach(function (el) {
-      var d = D.doctor(D.q('id')) || D.state.doctors[0];
+      var d = (LIVE.doctors || []).map(docShape).filter(function (x) { return x.id === D.q('id'); })[0];
+      if (!d) {
+        el.innerHTML = '<p class="kicker"><b>03</b>' + (ar ? 'الأطباء' : 'Doctors') + '</p>' +
+          '<h1 class="display" style="margin-top:14px">' + (ar ? 'الطبيب غير متاح' : 'Doctor not available') + '</h1>' +
+          emptyBlock(ar ? 'لسه مفيش أطباء مضافين. الأطباء بيتضافوا من لوحة الإدارة.' : 'No doctors added yet. Doctors are added from the dashboard.');
+        return;
+      }
       var t = D.t(d), tags = (d.tags && (d.tags[L] || d.tags.ar)) || [];
       var photo = d.photo ? '<div class="doc__ph doc__ph--wide" style="margin-bottom:22px"><img src="' + D.esc(d.photo) + '" alt="' + D.esc(t.name) + '" loading="lazy"></div>' : '';
       el.innerHTML = photo + '<p class="kicker"><b>03</b>' + (ar ? 'الأطباء' : 'Doctors') + '</p>' +
@@ -85,7 +111,12 @@
         '<p class="hint" style="margin-top:16px;font-size:12.5px;color:var(--muted)">' + (ar ? 'بيانات الطبيب تُدار من لوحة الإدارة.' : 'Doctor details are managed from the dashboard.') + '</p>';
     });
     $$('[data-render="gallery"]').forEach(function (el) {
-      el.innerHTML = (LIVE.photos || D.state.gallery).map(photoShape).map(function (g) {
+      var photos = (LIVE.photos || []).map(photoShape);
+      if (!photos.length) {
+        el.innerHTML = emptyBlock(ar ? 'لسه مفيش صور مضافة. الصور بتتضاف من لوحة الإدارة برابط.' : 'No photos added yet. Photos are added from the dashboard by URL.');
+        return;
+      }
+      el.innerHTML = photos.map(function (g) {
         var cap = D.t({ ar: g.ar, en: g.en });
         if (g.img) {
           return '<figure data-img="' + D.esc(g.img) + '"><img src="' + D.esc(g.img) + '" alt="' + D.esc(cap) + '" loading="lazy"><figcaption>' + D.esc(cap) + '</figcaption></figure>';
@@ -112,6 +143,7 @@
     });
     $$('[data-render="hours"]').forEach(function (el) {
       var s = D.settings();
+      if (!(s.hours || []).length) { el.innerHTML = ''; var box = el.closest('[data-hours-block]') || el.parentElement; if (box) { box.setAttribute('hidden', ''); } return; }
       el.innerHTML = (s.hours || []).map(function (h) {
         return '<div><dt>' + D.esc(ar ? h.dAr : h.dEn) + '</dt><dd>' + D.esc(ar ? h.hAr : h.hEn) + '</dd></div>';
       }).join('');
@@ -128,8 +160,8 @@
       }).join('');
     });
     $$('[data-render="demo-notice"]').forEach(function (el) {
-      var s = D.settings();
-      el.textContent = ar ? s.demoNoticeAr : s.demoNoticeEn;
+      el.textContent = '';
+      el.setAttribute('hidden', '');
     });
   }
 
@@ -191,6 +223,12 @@
 
   function liveSubs() {
     if (!API) { return; }
+    if (API.watchServices) {
+      API.watchServices(function (rows) {
+        LIVE.services = rows.length ? rows : null;
+        render();
+      }, function () {});
+    }
     API.watchDoctors(function (rows) {
       LIVE.doctors = rows.length ? rows : null;
       render();
