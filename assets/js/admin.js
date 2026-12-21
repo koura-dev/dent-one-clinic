@@ -436,7 +436,8 @@
       '<div class="field" style="grid-column:1/-1"><label>' + (ar ? 'رابط الصورة' : 'Photo URL') + '</label><input name="photo" placeholder="https://images.unsplash.com/..."></div>' +
       '</div><button class="btn btn--gold" type="submit">' + (ar ? 'إضافة' : 'Add') + '</button>';
     var host = $('[data-list]');
-    if (host && host.parentNode) { host.parentNode.insertBefore(form, host); }
+    var docBox = host ? (host.closest('.panel') || host.parentNode) : null;
+    if (docBox && docBox.parentNode) { docBox.parentNode.insertBefore(form, docBox); }
     var hideDocForm = wireAddToggle(form);
 
     form.addEventListener('submit', function (e) {
@@ -516,7 +517,8 @@
       '<div class="field"><label>' + (ar ? 'الوصف (إنجليزي)' : 'Caption (English)') + '</label><input name="captionEn"></div>' +
       '</div><button class="btn btn--gold" type="submit">' + (ar ? 'إضافة' : 'Add') + '</button>';
     var host = $('[data-list]');
-    if (host && host.parentNode) { host.parentNode.insertBefore(form, host); }
+    var galBox = host ? (host.closest('.panel') || host.parentNode) : null;
+    if (galBox && galBox.parentNode) { galBox.parentNode.insertBefore(form, galBox); }
     var hidePhotoForm = wireAddToggle(form);
 
     form.addEventListener('submit', function (e) {
