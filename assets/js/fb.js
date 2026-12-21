@@ -162,6 +162,16 @@
       }, function (err) { if (onErr) { onErr(err); } });
     };
 
+    api.deleteBooking = async function (ref) {
+      var snap = await fs.getDoc(fs.doc(db, 'appointments', ref));
+      var d = snap.data();
+      await fs.deleteDoc(fs.doc(db, 'appointments', ref));
+      if (d && d.date && d.timeSlot) {
+        try { await fs.deleteDoc(fs.doc(db, 'slot_locks', d.date + '_' + d.timeSlot)); } catch (e) {}
+      }
+      return true;
+    };
+
     api.setStatus = async function (ref, status) {
       var patch = { status: status, updatedAt: fs.serverTimestamp() };
       if (status === 'cancelled') { patch.cancelledAt = fs.serverTimestamp(); }
