@@ -4,11 +4,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap");
 
 :root{
-  --navy:#05122B;
-  --navy-2:#0A1B3D;
-  --navy-3:#102547;
-  --gold:#FEB00E;
-  --gold-2:#FFC94A;
+  --mark:url("../img/smileup-mark.webp");
+  --logo:url("../img/smileup-logo.webp");
+  --navy:#041F4E;
+  --navy-2:#0A2A5E;
+  --navy-3:#123A78;
+  --gold:#1B5FE0;
+  --gold-2:#5AA0FF;
   --ink:#0B1220;
   --paper:#FFFFFF;
   --paper-2:#F5F7FB;
@@ -100,9 +102,18 @@ h3{font-family:var(--display);font-weight:600;font-size:clamp(18px,1.7vw,22px);l
 .head__act{display:flex;align-items:center;gap:10px;flex:none}
 .lang{border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:#33415A}
 .lang:hover{border-color:var(--navy)}
-.burger{display:none;width:42px;height:42px;border:1px solid var(--line-2);border-radius:10px;background:none;position:relative}
-.burger i,.burger i::before,.burger i::after{position:absolute;inset-inline:11px;height:2px;background:var(--navy);content:""}
-.burger i{top:20px}.burger i::before{top:-6px}.burger i::after{top:6px}
+.burger{display:none;width:42px;height:42px;flex:0 0 auto;padding:0;border:1px solid var(--line-2);border-radius:12px;background:#fff;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s ease,border-color .18s ease,transform .12s ease}
+.burger:hover{background:#F6F8FB;border-color:#C9D3E2}
+.burger:active{background:#E9EEF6;transform:scale(.95)}
+.burger:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.burger i{position:absolute;top:50%;inset-inline:11px;height:2px;border-radius:2px;background:var(--navy);transform:translateY(-50%);transition:transform .24s cubic-bezier(.4,0,.2,1),background .18s ease}
+.burger i::before,.burger i::after{position:absolute;inset-inline:0;height:2px;border-radius:2px;background:var(--navy);content:"";transition:transform .24s cubic-bezier(.4,0,.2,1),opacity .16s ease,background .18s ease}
+.burger i::before{top:-5px}
+.burger i::after{top:5px}
+body.menu-open .burger{background:var(--navy);border-color:var(--navy)}
+body.menu-open .burger i{background:#fff;transform:translateY(-50%) rotate(45deg)}
+body.menu-open .burger i::before{background:#fff;opacity:0;transform:scaleX(.4)}
+body.menu-open .burger i::after{background:#fff;transform:translateY(-5px) rotate(-90deg)}
 .drawer{display:none}
 
 /* ---------- hero ---------- */
@@ -306,7 +317,7 @@ textarea{min-height:110px;resize:vertical}
   .nav,.head__act .btn{display:none}
   .burger{display:block}
   body.menu-open .drawer{display:block}
-  .drawer{position:fixed;inset-block-start:calc(var(--head) + 34px);inset-inline:0;background:#fff;border-bottom:1px solid var(--line);padding:14px var(--pad) 20px;z-index:65}
+  .drawer{position:absolute;inset-block-start:100%;inset-inline:0;background:#fff;border-bottom:1px solid var(--line);padding:14px var(--pad) 20px;z-index:65;box-shadow:0 22px 44px rgba(5,18,43,.16)}
   .drawer a{display:block;padding:12px 4px;border-bottom:1px solid var(--line);font-size:16px}
   .drawer .btn{margin-top:14px}
   .brand img{height:38px}
@@ -326,4 +337,212 @@ textarea{min-height:110px;resize:vertical}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
   html{scroll-behavior:auto}
+}
+
+/* brand marks (inlined so the demo has no binary asset dependencies) */
+.brand__mark{display:block;width:40px;height:40px;background:var(--mark) center/contain no-repeat;flex:none}
+.brand__word{display:flex;flex-direction:column;line-height:1.05}
+.brand__word b{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;color:var(--navy)}
+.brand__word small{font-size:9.5px;letter-spacing:.24em;color:var(--muted);font-weight:500}
+.foot .brand__word b{color:#fff}
+.foot .brand__word small{color:#A9B6CC}
+.foot__logo{display:block;width:150px;height:96px;background:var(--logo) center/contain no-repeat;background-color:#fff;border-radius:8px;padding:6px;margin-bottom:16px}
+.side .brand{display:flex;align-items:center;gap:13px;padding:6px 4px 16px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.side .brand__mark{width:44px;height:44px;background-color:#fff;border-radius:11px;padding:7px;box-sizing:border-box}
+.side .brand__word{gap:3px}
+.side .brand__word b{color:#fff;font-size:16px;letter-spacing:.05em;line-height:1.15}
+.side .brand__word small{color:#A9B6CC;font-size:9px;letter-spacing:.26em;line-height:1.2}
+@media (max-width:760px){.brand__mark{width:34px;height:34px}}
+
+/* ---------- phone hardening: keep wide tables inside the screen ---------- */
+@media (max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .panel{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tbl{min-width:520px}
+  .cal{min-width:560px}
+  .admin,.main{min-width:0}
+  .main{padding:14px 12px 28px}
+  .main__head{margin-bottom:16px}
+  .kpis{gap:10px}
+  .kpi{padding:12px 14px}
+  .kpi b{font-size:22px}
+  .side{padding:14px 12px 10px}
+  .side nav{gap:4px}
+  .side nav a{padding:11px 10px;font-size:14.5px}
+  .steps{font-size:12px;gap:6px 2px}
+  .steps li::after{margin-inline:3px}
+  .steps b{width:21px;height:21px;font-size:11px}
+  .choice__item{padding:13px 14px}
+  [data-slots]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  [data-slots] .choice__item{padding:9px 10px!important}
+  [data-days] .choice__item{padding:11px 12px!important}
+  .hero__card{padding:18px}
+  .btn{min-height:48px}
+  .foot__logo{width:132px;height:84px}
+  .modal__act{flex-direction:column}
+  .modal__act .btn{width:100%}
+}
+@media (max-width:400px){
+  :root{--pad:14px}
+  h1.display{font-size:clamp(26px,8vw,34px)}
+  .stats{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .demo-bar .wrap{font-size:11.5px;min-height:30px}
+}
+
+/* ---------- brand lockup: tooth mark alone (name text kept for screen readers only) ---------- */
+.brand__word{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.brand{gap:0}
+.brand__mark{width:46px;height:46px}
+.side .brand{padding:2px 2px 14px;gap:0}
+.side .brand__mark{width:46px;height:46px}
+@media (max-width:760px){
+  .brand__mark{width:38px;height:38px}
+  .side .brand__mark{width:42px;height:42px}
+}
+
+/* ---------- Arabic display line-height + phone tap targets ---------- */
+h1.display{line-height:1.26}
+h2.display{line-height:1.3}
+.hero h1{line-height:1.24}
+.hero .lead{margin-top:14px}
+[dir="ltr"] h1.display,[dir="ltr"] .hero h1{line-height:1.14}
+[dir="ltr"] h2.display{line-height:1.18}
+@media (max-width:760px){
+  .foot a{display:inline-flex;align-items:center;min-height:38px}
+  .card__link{min-height:44px}
+  .tbl a{display:inline-flex;align-items:center;min-height:34px}
+  .side .brand__mark{width:42px;height:42px}
+}
+
+/* ---------- admin shell on phones: compact sticky bar, content first ---------- */
+@media (max-width:760px){
+  .admin{display:block}
+  .side{position:sticky;top:0;z-index:60;height:auto;padding:8px 10px 6px;border-bottom:1px solid rgba(255,255,255,.14)}
+  .side .brand{padding:0;margin:0 0 6px;border-bottom:0}
+  .side nav{display:flex;gap:6px;overflow-x:auto;padding:0 0 2px;-webkit-overflow-scrolling:touch}
+  .side nav a{white-space:nowrap;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px;min-height:36px;display:inline-flex;align-items:center}
+  .side nav a[aria-current="page"]{background:var(--gold);color:var(--navy);font-weight:700}
+  .side__foot{display:flex;gap:14px;align-items:center;margin-top:4px;flex-wrap:wrap}
+  .side__foot br{display:none}
+  .side__foot p{display:none}
+  .side__foot a{font-size:12px;min-height:30px;display:inline-flex;align-items:center}
+  .main{padding:14px 12px 28px}
+  .main__head{gap:10px}
+  .main__head h1{font-size:24px;line-height:1.25}
+}
+
+/* ---------- supplied lockup: mark in tight chrome, full logo where there is room ---------- */
+.brand__mark{width:58px;height:44px;background:var(--mark) center/contain no-repeat;background-color:transparent;border-radius:0;padding:0}
+.side .brand__mark{width:168px;height:127px;background:var(--logo) center/contain no-repeat;background-color:#fff;border-radius:12px;padding:0}
+.foot__logo{width:172px;height:130px;background:var(--logo) center/contain no-repeat;background-color:#fff;border-radius:10px;padding:0}
+@media (max-width:1000px){
+  .side .brand__mark{width:150px;height:113px}
+}
+@media (max-width:760px){
+  .brand__mark{width:50px;height:38px}
+  .side .brand__mark{width:40px;height:30px;background-image:var(--mark);background-color:transparent;border-radius:0}
+  .foot__logo{width:150px;height:113px}
+}
+
+/* ---------- mobile design pass: type ramp, denser cards, balanced header ---------- */
+@media (max-width:760px){
+  body{font-size:17px;line-height:1.75}
+  .hero{padding:26px 0 30px}
+  .hero h1{font-size:clamp(36px,10.2vw,46px);line-height:1.22;margin-top:12px}
+  .hero .lead{font-size:17px;line-height:1.65;margin-top:14px}
+  h2.display{font-size:clamp(27px,7.6vw,34px);line-height:1.28}
+  .kicker{font-size:13.5px}
+  .card{padding:15px 15px 12px}
+  .card h3{font-size:18px;margin-bottom:5px}
+  .card p{font-size:15.5px;line-height:1.6}
+  .card__link{margin-top:6px;font-size:14.5px}
+  .ico-badge{width:38px;height:38px;margin-bottom:10px}
+  .grid--3,.grid--2{gap:10px}
+  .head__in{gap:12px}
+  .head__act{display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex:none}
+  .head__act .btn{display:none}
+  .lang{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 9px;font-size:12.5px;line-height:1;border-radius:11px;box-sizing:border-box}
+  .burger{width:40px;height:40px;border-radius:11px}
+  .burger i{inset-inline:10px}
+  .brand__mark{width:54px;height:41px;flex:none}
+  .hero__card{padding:16px;margin-top:18px}
+  .stats b{font-size:26px}
+}
+
+@media (max-width:760px){
+  h1.display{font-size:clamp(30px,8.4vw,38px);line-height:1.24}
+  .sec h1.display{font-size:clamp(30px,8.4vw,38px)}
+}
+
+/* logo plates: keep artwork off the tile edges */
+.foot__logo{padding:10px;box-sizing:border-box;background-origin:content-box;background-clip:border-box}
+.side .brand__mark{padding:10px;box-sizing:border-box;background-origin:content-box;background-clip:border-box}
+
+/* ---------- footer: base classes + compact mobile layout ---------- */
+.foot__brand .brand{display:inline-block;margin-bottom:16px}
+.foot__note{max-width:34ch;font-size:13.5px;line-height:1.8;margin:0;color:inherit}
+.foot__col a{color:rgba(255,255,255,.72)}
+
+@media (max-width:760px){
+  .foot{padding:26px 0 16px;font-size:15px}
+  .foot__grid{grid-template-columns:1fr 1fr;gap:20px 18px;align-items:start}
+  .foot__brand{grid-column:1 / -1}
+  .foot__brand .brand{margin-bottom:8px}
+  .foot__logo{width:126px;height:95px;margin-bottom:0;border-radius:9px}
+  .foot__note{max-width:none;font-size:14.5px;line-height:1.6;margin:8px 0 0;color:rgba(255,255,255,.62)}
+  .foot h4{font-size:12px;letter-spacing:.12em;margin:0 0 4px;color:var(--gold);font-weight:600}
+  .foot ul{gap:0}
+  .foot__col a{display:block;min-height:0;padding:7px 0;font-size:14.5px;line-height:1.35}
+  .foot__bottom{margin-top:18px;padding-top:12px;display:block;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.45)}
+  .foot__bottom span{display:block}
+  .foot__bottom span+span{margin-top:6px;font-size:10.5px;letter-spacing:.1em;color:rgba(255,255,255,.32)}
+}
+
+/* ---- 2026-12-21: Firebase build additions ---------------------------- */
+.livebar{background:#0B5D3B;color:#fff;font-size:12.5px;line-height:1.5}
+.livebar[hidden]{display:none}
+.livebar .wrap{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 16px;text-align:center}
+.livebar b{color:#67E8A5;font-size:9px;line-height:1}
+
+.doc__ph img{width:100%;height:100%;object-fit:cover;display:block}
+.doc__ph--wide{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--navy-2)}
+
+.btn.is-busy{opacity:.82;cursor:progress}
+.btn.is-busy::before{content:"";display:inline-block;width:12px;height:12px;margin-inline-end:8px;
+  border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+  vertical-align:-2px;animation:dentspin .7s linear infinite}
+@keyframes dentspin{to{transform:rotate(360deg)}}
+
+.demo-note{background:#FFF6E0;border:1px solid #F6DFA8;color:#5A4300;border-radius:12px;
+  padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:18px}
+.demo-note b{display:inline-block;margin-inline-end:6px}
+
+.admin-form{margin-bottom:18px;padding:20px}
+.admin-form h3{font-size:16px;margin-bottom:4px}
+.admin-form__grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.admin-form__grid .field{margin:0}
+
+.copy-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:-6px}
+
+@media (max-width:760px){
+  .admin-form__grid{grid-template-columns:1fr}
+  .livebar{font-size:11.5px}
+  .livebar .wrap{padding:6px 12px}
+}
+
+/* ---- Smile UP brand: blue palette replaces the old gold ---- */
+.btn--gold{color:#fff}
+.btn--gold:hover{background:var(--gold-2);color:var(--navy)}
+.kicker b,.foot__col h4,.lang{color:var(--gold-2)}
+.foot__logo{background:#fff;border-radius:14px;padding:8px;box-sizing:content-box}
+
+/* ---- Smile UP: tooth mark alone in the header, centred, never cropped ---- */
+.brand__mark{background:var(--mark) center/contain no-repeat;width:56px;height:56px}
+.brand__word{display:none}
+.side .brand__mark{background:var(--mark) center/contain no-repeat;background-color:#fff;width:46px;height:46px;padding:6px;border-radius:12px;box-sizing:border-box}
+.foot__logo{width:180px;height:180px;background:var(--logo) center/contain no-repeat;background-color:#fff;border-radius:14px;padding:12px;box-sizing:border-box}
+@media (max-width:760px){
+  .brand__mark{width:48px;height:48px}
+  .foot__logo{width:150px;height:150px}
 }
