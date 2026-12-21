@@ -84,7 +84,7 @@
       return { label: v[LANG] || v.ar, cls: 'pill pill--' + cls };
     },
     /* confirm/cancel state in one word, whichever vocabulary wrote it */
-    state: function (s) {
+    normal: function (s) {
       if (s === 'confirmed' || s === 'approved') { return 'approved'; }
       if (s === 'cancelled' || s === 'rejected') { return 'rejected'; }
       return s || 'pending';
