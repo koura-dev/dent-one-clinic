@@ -69,6 +69,29 @@
   function pageLogin() {
     var f = $('form');
     var err = $('#err');
+    var btn = f.querySelector('button[type="submit"]');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (err) { err.textContent = ''; }
+      var email = ((f.elements.email && f.elements.email.value) || '').trim();
+      var pass = (f.elements.password && f.elements.password.value) || '';
+      if (!email || !pass) {
+        if (err) { err.textContent = ar ? 'اكتب البريد الإلكتروني وكلمة المرور' : 'Enter your email and password'; }
+        return;
+      }
+      if (!API) {
+        if (err) { err.textContent = ar ? 'لوحة الإدارة محتاجة اتصال بقاعدة البيانات' : 'The dashboard needs a database connection'; }
+        return;
+      }
+      if (btn) { btn.disabled = true; }
+      API.signIn(email, pass).then(function () {
+        try { sessionStorage.setItem(AKEY, '1'); } catch (e2) {}
+        location.replace('index.html');
+      }).catch(function () {
+        if (btn) { btn.disabled = false; }
+        if (err) { err.textContent = ar ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : 'Wrong email or password'; }
+      });
+    });
   }
 
   function pageRecovery() {
