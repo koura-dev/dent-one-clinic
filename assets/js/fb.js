@@ -176,27 +176,39 @@
       return true;
     };
 
-    /* ---- services / doctors / photos ----------------------------------- */
+    /* ---- catalogue: services + doctors --------------------------------- */
+    /* One collection holds both, because the published rules already allow
+       public read and admin write on `doctors`. Every doc carries a `kind`.
+       To move services to their own collection later, change `collection`
+       here (and the rules) - nothing else in the site refers to the name. */
+    var CATALOG = { collection: 'doctors', serviceKind: 'service', doctorKind: 'doctor' };
+
     api.watchServices = function (cb, onErr) {
-      return fs.onSnapshot(fs.query(fs.collection(db, 'services')), function (snap) {
+      return fs.onSnapshot(fs.query(fs.collection(db, CATALOG.collection)), function (snap) {
         var rows = [];
-        snap.forEach(function (d) { rows.push(Object.assign({ id: d.id }, d.data())); });
+        snap.forEach(function (d) {
+          var o = Object.assign({ id: d.id }, d.data());
+          if (o.kind === CATALOG.serviceKind) { rows.push(o); }
+        });
         cb(rows);
       }, function (err) { if (onErr) { onErr(err); } });
     };
-    api.addService = function (doc) { return fs.addDoc(fs.collection(db, 'services'), Object.assign({ createdAt: fs.serverTimestamp() }, doc)); };
-    api.updateService = function (id, patch) { return fs.updateDoc(fs.doc(db, 'services', id), patch); };
-    api.deleteService = function (id) { return fs.deleteDoc(fs.doc(db, 'services', id)); };
+    api.addService = function (doc) { return fs.addDoc(fs.collection(db, CATALOG.collection), Object.assign({ kind: CATALOG.serviceKind, createdAt: fs.serverTimestamp() }, doc)); };
+    api.updateService = function (id, patch) { return fs.updateDoc(fs.doc(db, CATALOG.collection, id), patch); };
+    api.deleteService = function (id) { return fs.deleteDoc(fs.doc(db, CATALOG.collection, id)); };
 
     api.watchDoctors = function (cb, onErr) {
-      return fs.onSnapshot(fs.query(fs.collection(db, 'doctors')), function (snap) {
+      return fs.onSnapshot(fs.query(fs.collection(db, CATALOG.collection)), function (snap) {
         var rows = [];
-        snap.forEach(function (d) { rows.push(Object.assign({ id: d.id }, d.data())); });
+        snap.forEach(function (d) {
+          var o = Object.assign({ id: d.id }, d.data());
+          if (o.kind !== CATALOG.serviceKind) { rows.push(o); }
+        });
         cb(rows);
       }, function (err) { if (onErr) { onErr(err); } });
     };
-    api.addDoctor = function (doc) { return fs.addDoc(fs.collection(db, 'doctors'), Object.assign({ createdAt: fs.serverTimestamp() }, doc)); };
-    api.deleteDoctor = function (id) { return fs.deleteDoc(fs.doc(db, 'doctors', id)); };
+    api.addDoctor = function (doc) { return fs.addDoc(fs.collection(db, CATALOG.collection), Object.assign({ kind: CATALOG.doctorKind, createdAt: fs.serverTimestamp() }, doc)); };
+    api.deleteDoctor = function (id) { return fs.deleteDoc(fs.doc(db, CATALOG.collection, id)); };
 
     api.watchPhotos = function (cb, onErr) {
       return fs.onSnapshot(fs.query(fs.collection(db, 'photos')), function (snap) {
