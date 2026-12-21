@@ -432,8 +432,9 @@
   /* the page has an "add" button; in live mode the form is injected, so the
      button has to open it - otherwise it looks dead */
   function wireAddToggle(form, onDone) {
-    form.hidden = true;
     var btn = $('[data-add]');
+    if (!btn) { form.hidden = false; return function () {}; }
+    form.hidden = true;
     if (btn) {
       btn.addEventListener('click', function () {
         form.hidden = !form.hidden;
