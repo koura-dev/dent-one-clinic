@@ -34,8 +34,8 @@
   function countsOf(list) {
     return {
       all: list.length,
-      pending: list.filter(function (x) { return D.state(x.status) === 'pending'; }).length,
-      approved: list.filter(function (x) { return D.state(x.status) === 'approved'; }).length
+      pending: list.filter(function (x) { return D.normal(x.status) === 'pending'; }).length,
+      approved: list.filter(function (x) { return D.normal(x.status) === 'approved'; }).length
     };
   }
 
@@ -47,7 +47,7 @@
       '<td class="hide-sm">' + esc(D.date(b.date)) + '</td><td>' + esc(D.time(b.time)) + '</td>' +
       '<td><span class="' + st.cls + '">' + esc(st.label) + '</span></td>';
     if (withActions) {
-      var s = D.state(b.status);
+      var s = D.normal(b.status);
       cells += '<td style="white-space:nowrap">' +
         (s === 'pending' || s === 'rejected'
           ? '<button class="btn btn--navy btn--sm" data-confirm="' + esc(b.ref) + '">' + (ar ? 'تأكيد' : 'Confirm') + '</button> '
@@ -141,7 +141,7 @@
     var filter = 'all', rows = [];
 
     function paint() {
-      var list = rows.filter(function (b) { return filter === 'all' || D.state(b.status) === filter; });
+      var list = rows.filter(function (b) { return filter === 'all' || D.normal(b.status) === filter; });
       $('[data-rows]').innerHTML = list.length ? list.map(function (b) { return bookingRow(b, withActions); }).join('')
         : emptyRow(cols, ar ? 'لا توجد طلبات في هذا التصنيف.' : 'No requests in this filter.');
     }
@@ -265,7 +265,7 @@
       for (var i = 0; i < start; i++) { cells.push('<td class="off"></td>'); }
       for (var d = 1; d <= daysIn; d++) {
         var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-        var evs = rows.filter(function (b) { return b.date === iso && D.state(b.status) !== 'rejected'; });
+        var evs = rows.filter(function (b) { return b.date === iso && D.normal(b.status) !== 'rejected'; });
         var today = new Date().toISOString().slice(0, 10) === iso ? ' today' : '';
         cells.push('<td class="' + today + '"><span class="d">' + d + '</span>' +
           evs.slice(0, 3).map(function (b) { return '<a class="ev" href="booking.html?id=' + esc(b.id) + '" title="' + esc(b.name) + '">' + esc(D.time(b.time)) + ' · ' + esc(b.name) + '</a>'; }).join('') +
