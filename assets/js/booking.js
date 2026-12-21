@@ -100,6 +100,7 @@
           var nx = $('#next'); if (nx) { nx.setAttribute('disabled', ''); }
           return;
         }
+        var nxOn = $('#next'); if (nxOn) { nxOn.removeAttribute('disabled'); }
         wrap.innerHTML = LIVE.services.map(function (s) {
           var t = D.t(s);
           return '<label class="choice__item' + (dd.serviceId === s.id ? ' sel' : '') + '"><input type="radio" name="service" value="' + s.id + '"' + (dd.serviceId === s.id ? ' checked' : '') + '>' +
