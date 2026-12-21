@@ -1,7 +1,7 @@
-/* SMILE UP — core: demo store, language helpers, small UI utilities. */
+/* SMILE UP — core: local state cache, language helpers, small UI utilities. */
 (function () {
   'use strict';
-  var KEY = 'dentone:state:v1';
+  var KEY = 'smileup:state:v2';
   var LANG = (document.documentElement.lang || 'ar').slice(0, 2);
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -45,7 +45,7 @@
     doctor: function (id) { return state.doctors.filter(function (x) { return x.id === id; })[0]; },
     booking: function (ref) { return state.bookings.filter(function (x) { return x.ref === ref; })[0]; },
     ref: function () {
-      var s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = 'DO-';
+      var s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = 'SMILE-';
       for (var i = 0; i < 4; i++) { out += s[Math.floor(Math.random() * s.length)]; }
       return out;
     },
