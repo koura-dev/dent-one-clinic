@@ -40,6 +40,22 @@
   }
 
   /* ---------- shared rendering ---------- */
+  function watchBookings(cb, onErr) {
+    if (!API || !API.watchAppointments) { if (onErr) { onErr(new Error('no api')); } return null; }
+    return API.watchAppointments(cb, onErr);
+  }
+  function writeStatus(b, to) {
+    var live = to === 'approved' ? 'confirmed' : to === 'rejected' ? 'cancelled' : to;
+    if (API) { return API.setStatus(b.id, live); }
+    b.status = to; D.save(); return Promise.resolve();
+  }
+  function removeBooking(b) {
+    if (API) { return API.deleteBooking(b.id); }
+    var arr = D.state.bookings, i = arr.findIndex(function (x) { return x.ref === b.ref; });
+    if (i > -1) { arr.splice(i, 1); D.save(); }
+    return Promise.resolve();
+  }
+
   function bookingRow(b, withActions) {
     var st = D.status(b.status);
     var cells = '<tr><td><a href="booking.html?id=' + esc(b.id) + '" style="font-weight:600">' + esc(b.ref) + '</a></td>' +
@@ -53,6 +69,7 @@
           ? '<button class="btn btn--navy btn--sm" data-confirm="' + esc(b.ref) + '">' + (ar ? 'تأكيد' : 'Confirm') + '</button> '
           : '') +
         (s !== 'rejected' ? '<button class="btn btn--line btn--sm" data-cancel="' + esc(b.ref) + '">' + (ar ? 'إلغاء' : 'Cancel') + '</button> ' : '') +
+        '<button class="btn btn--line btn--sm" data-delete="' + esc(b.ref) + '">' + (ar ? 'حذف' : 'Delete') + '</button> ' +
         '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' +
           esc(D.wa(b.phone, ar
             ? 'أهلاً ' + b.name + '، موعدك في سمايل أب مؤكد: ' + D.date(b.date) + ' الساعة ' + D.time(b.time) + '. رقم الحجز ' + b.ref + '.'
@@ -162,6 +179,18 @@
     });
 
     $('[data-rows]').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-delete]');
+      if (del) {
+        var dref = del.getAttribute('data-delete');
+        var drow = rows.filter(function (x) { return x.ref === dref; })[0] || { id: dref, ref: dref };
+        D.confirm({ title: ar ? 'حذف الحجز' : 'Delete booking', body: (ar ? 'حذف الطلب نهائيًا: ' : 'Delete permanently: ') + dref + '؟', ok: ar ? 'حذف' : 'Delete', cancel: ar ? 'إلغاء' : 'Cancel' })
+          .then(function (yes) {
+            if (!yes) { return; }
+            removeBooking(drow).then(function () { D.toast(ar ? 'تم الحذف' : 'Deleted'); })
+              .catch(function () { D.toast(ar ? 'تعذر الحذف' : 'Delete failed'); });
+          });
+        return;
+      }
       var c = e.target.closest('[data-confirm]'), x = e.target.closest('[data-cancel]');
       if (!c && !x) { return; }
       var ref = (c || x).getAttribute(c ? 'data-confirm' : 'data-cancel');
