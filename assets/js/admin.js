@@ -1,20 +1,16 @@
 /* SMILE UP — admin dashboard.
    Live mode (Firebase Auth + Firestore) when firebase-config.js holds a real
-   project; otherwise the localStorage demo store. Same screens either way. */
+   project. Bookings, services, doctors, photos and messages all live in Firestore. */
 (function () {
   'use strict';
   var D = window.D, ar = D.lang === 'ar';
   var AKEY = 'dentone:admin';
-  var API = null, USER = null, IS_DEMO = false;
+  var API = null, USER = null;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = D.esc;
 
   function authed() { return sessionStorage.getItem(AKEY) === '1'; }
-  function demoEmail() {
-    var c = window.DENT_FIREBASE || {};
-    return (c.demoAdmin && c.demoAdmin.email) || 'demo@dentone.clinic';
-  }
   function unsub(fn) { try { if (fn) { fn(); } } catch (e) {} }
 
   /* ---------- normalisation: one shape for both data sources ---------- */
@@ -34,13 +30,6 @@
     if (b.doctor) { return b.doctor; }
     var d = D.doctor(b.doctorId);
     return d ? D.t(d).name : (ar ? 'أي طبيب متاح' : 'Any available');
-  }
-  /* demo session = anonymous visitor: it may only touch the synthetic rows */
-  function watchBookings(cb, err) {
-    return IS_DEMO ? API.watchDemoAppointments(cb, err) : API.watchAppointments(cb, err);
-  }
-  function writeStatus(b, to) {
-    return IS_DEMO ? API.setDemoStatus(b.id, to) : API.setStatus(b.ref, to);
   }
   function countsOf(list) {
     return {
@@ -76,92 +65,10 @@
     return '<tr><td colspan="' + cols + '"><div class="empty">' + esc(text) + '</div></td></tr>';
   }
 
-  /* the demo account gets a visible, honest banner and no other sections */
-  function demoBanner() {
-    var main = $('.main');
-    if (!main || $('[data-demo-banner]')) { return; }
-    var div = document.createElement('div');
-    div.setAttribute('data-demo-banner', '');
-    div.className = 'demo-note';
-    div.innerHTML = '<b>' + (ar ? 'حساب تجريبي' : 'Demo account') + '</b> ' +
-      (ar ? 'أنت داخل بحساب العرض العام: تشوف الحجوزات وتغيّر حالتها فقط، وكل البيانات تجريبية. باقي الأقسام مقفولة على الحساب ده.'
-          : 'You are signed in with the public demo account: you can see bookings and change their status only. All data is sample data. Other sections are closed to this account.');
-    main.insertBefore(div, main.firstChild);
-  }
-
-  function lockedSection(what) {
-    var main = $('.main');
-    if (!main) { return; }
-    var list = $('[data-list]');
-    var html = '<div class="panel" style="padding:26px"><h3>' + esc(what) + '</h3><p style="color:var(--muted);margin-top:8px;font-size:13.5px">' +
-      (ar ? 'القسم ده مش متاح لحساب العرض التجريبي. سجّل بحساب العيادة عشان تديره.'
-          : 'This section is not available to the demo account. Sign in with the clinic account to manage it.') + '</p></div>';
-    if (list) { list.innerHTML = html; } else { main.insertAdjacentHTML('beforeend', html); }
-  }
-
   /* ---------- pages ---------- */
   function pageLogin() {
     var f = $('form');
     var err = $('#err');
-    var cfg = window.DENT_FIREBASE || {};
-    var demo = cfg.demoAdmin || {};
-
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn--line btn--block';
-    btn.style.marginTop = '10px';
-    btn.textContent = ar ? 'دخول سريع للتجربة (Demo Admin)' : 'One-click demo login (Demo Admin)';
-    f.appendChild(btn);
-
-    var note = document.createElement('p');
-    note.style.cssText = 'color:var(--muted);font-size:12px;margin-top:10px;text-align:center';
-    note.textContent = API
-      ? (demo.email ? (ar ? 'حساب عرض عام — بيانات تجريبية فقط.' : 'Public demo account — sample data only.') : (ar ? 'الدخول السريع غير مهيأ بعد.' : 'One-click demo is not configured yet.'))
-      : (ar ? 'وضع محلي: بيانات المتصفح التجريبية.' : 'Local mode: browser demo data.');
-    f.appendChild(note);
-
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var email = (f.elements.email.value || '').trim();
-      var pass = f.elements.password.value;
-      if (!API) {
-        if (pass !== 'demo1234') { err.textContent = ar ? 'كلمة المرور التجريبية: demo1234' : 'Demo password: demo1234'; return; }
-        sessionStorage.setItem(AKEY, '1');
-        location.href = 'index.html';
-        return;
-      }
-      btn.disabled = true; f.querySelector('button[type="submit"]').disabled = true;
-      API.signIn(email, pass).then(function () {
-        location.href = 'index.html';
-      }).catch(function (e2) {
-        btn.disabled = false; f.querySelector('button[type="submit"]').disabled = false;
-        err.textContent = (e2 && e2.code === 'auth/invalid-credential')
-          ? (ar ? 'البريد أو كلمة المرور غير صحيحة' : 'Wrong email or password')
-          : (ar ? 'تعذر تسجيل الدخول — جرب تاني' : 'Sign-in failed — try again');
-      });
-    });
-
-    btn.addEventListener('click', function () {
-      if (!API) {
-        /* local demo: the same demo1234 that the placeholder box already shows */
-        sessionStorage.setItem(AKEY, '1');
-        location.href = 'index.html';
-        return;
-      }
-      if (!demo.email || !demo.password) {
-        D.toast(ar ? 'الدخول السريع غير مهيأ بعد' : 'One-click demo is not configured yet');
-        return;
-      }
-      f.elements.email.value = demo.email;
-      f.elements.password.value = demo.password;
-      btn.disabled = true;
-      API.signIn(demo.email, demo.password).then(function () {
-        location.href = 'index.html';
-      }).catch(function () {
-        btn.disabled = false;
-        err.textContent = ar ? 'تعذر الدخول التجريبي — جرب تاني' : 'Demo sign-in failed — try again';
-      });
-    });
   }
 
   function pageRecovery() {
@@ -188,7 +95,7 @@
       if ($('[data-kpi="pending"]')) { $('[data-kpi="pending"]').textContent = c.pending; }
       if ($('[data-kpi="approved"]')) { $('[data-kpi="approved"]').textContent = c.approved; }
       if ($('[data-kpi="messages"]')) {
-        $('[data-kpi="messages"]').textContent = IS_DEMO ? '—' : D.state.messages.filter(function (m) { return !m.read; }).length;
+        $('[data-kpi="messages"]').textContent = D.state.messages.filter(function (m) { return !m.read; }).length;
       }
       var badge = $('[data-pending-count]');
       if (badge) { badge.textContent = c.pending ? '(' + c.pending + ')' : ''; }
@@ -354,45 +261,64 @@
   }
 
   function pageServices() {
-    /* services stay demo content (localStorage) — see SETUP.md */
-    var list = function () { return D.state.services; };
+    /* services live in Firestore; the clinic adds them here */
+    var rows = [];
+    function shape(x) {
+      return {
+        id: x.id, icon: x.icon || 'tooth',
+        ar: { title: x.titleAr || '', desc: x.descAr || '', detail: x.detailAr || x.descAr || '' },
+        en: { title: x.titleEn || x.titleAr || '', desc: x.descEn || x.descAr || '', detail: x.detailEn || x.detailAr || x.descAr || '' }
+      };
+    }
     function paint() {
-      $('[data-list]').innerHTML = list().map(function (x) {
-        var t = D.t(x);
+      $('[data-list]').innerHTML = rows.length ? rows.map(function (x) {
+        var t = D.t(shape(x));
         return '<tr><td style="font-weight:600">' + esc(t.title) + '</td><td class="hide-sm">' + esc(t.desc) + '</td>' +
-          '<td style="white-space:nowrap"><button class="btn btn--line btn--sm" data-edit="' + x.id + '">' + (ar ? 'تعديل' : 'Edit') + '</button> ' +
-          '<button class="btn btn--line btn--sm" data-del="' + x.id + '">' + (ar ? 'حذف' : 'Delete') + '</button></td></tr>';
-      }).join('') || '<tr><td colspan="3"><div class="empty">' + (ar ? 'لا يوجد عناصر.' : 'No items.') + '</div></td></tr>';
+          '<td style="white-space:nowrap"><button class="btn btn--line btn--sm" data-edit="' + esc(x.id) + '">' + (ar ? 'تعديل' : 'Edit') + '</button> ' +
+          '<button class="btn btn--line btn--sm" data-del="' + esc(x.id) + '">' + (ar ? 'حذف' : 'Delete') + '</button></td></tr>';
+      }).join('') : emptyRow(3, ar ? 'لسه مفيش خدمات. أضف أول خدمة.' : 'No services yet. Add the first one.');
+    }
+    function ask() {
+      var tAr = prompt(ar ? 'اسم الخدمة (عربي)' : 'Service name (Arabic)', '');
+      if (!tAr) { return null; }
+      var tEn = prompt(ar ? 'اسم الخدمة (إنجليزي)' : 'Service name (English)', '') || tAr;
+      var dAr = prompt(ar ? 'وصف قصير (عربي)' : 'Short description (Arabic)', '') || '';
+      var dEn = prompt(ar ? 'وصف قصير (إنجليزي)' : 'Short description (English)', '') || dAr;
+      return { titleAr: tAr, titleEn: tEn, descAr: dAr, descEn: dEn, detailAr: dAr, detailEn: dEn, icon: 'tooth' };
     }
     paint();
+    if (!API) {
+      $('[data-list]').innerHTML = emptyRow(3, ar ? 'لوحة الإدارة محتاجة اتصال بقاعدة البيانات.' : 'The dashboard needs a database connection.');
+      return;
+    }
+    API.watchServices(function (list) { rows = list; paint(); }, function () { D.toast(ar ? 'تعذر تحميل الخدمات' : 'Could not load services'); });
     $('[data-add]').addEventListener('click', function () {
-      var title = prompt(ar ? 'الاسم' : 'Name', '');
-      if (!title) { return; }
-      var sub = prompt(ar ? 'وصف قصير' : 'Short description', '') || '';
-      list().push({ id: 's' + Date.now(), icon: 'tooth', ar: { title: title, desc: sub, detail: sub }, en: { title: title, desc: sub, detail: sub } });
-      D.save(); paint();
+      var doc = ask();
+      if (!doc) { return; }
+      API.addService(doc).then(function () { D.toast(ar ? 'تمت الإضافة' : 'Added'); })
+        .catch(function () { D.toast(ar ? 'تعذر الحفظ' : 'Could not save'); });
     });
     $('[data-list]').addEventListener('click', function (e) {
       var ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
       if (ed) {
-        var x = list().filter(function (i) { return i.id === ed.getAttribute('data-edit'); })[0];
-        var nt = prompt(ar ? 'الاسم' : 'Name', D.t(x).title);
+        var cur = shape(rows.filter(function (i) { return i.id === ed.getAttribute('data-edit'); })[0] || {});
+        var nt = prompt(ar ? 'اسم الخدمة (عربي)' : 'Service name (Arabic)', cur.ar.title);
         if (nt == null) { return; }
-        x.ar.title = x.en.title = nt; D.save(); paint();
+        var patch = { titleAr: nt, titleEn: prompt(ar ? 'اسم الخدمة (إنجليزي)' : 'Service name (English)', cur.en.title) || nt };
+        API.updateService(ed.getAttribute('data-edit'), patch).then(function () { D.toast(ar ? 'تم التحديث' : 'Updated'); })
+          .catch(function () { D.toast(ar ? 'تعذر التحديث' : 'Update failed'); });
       }
       if (del) {
-        D.confirm({ title: ar ? 'حذف' : 'Delete', body: ar ? 'متأكد من الحذف؟' : 'Delete this item?', ok: ar ? 'حذف' : 'Delete', cancel: ar ? 'إلغاء' : 'Cancel' })
+        D.confirm({ title: ar ? 'حذف' : 'Delete', body: ar ? 'متأكد من حذف الخدمة؟' : 'Delete this service?', ok: ar ? 'حذف' : 'Delete', cancel: ar ? 'إلغاء' : 'Cancel' })
           .then(function (yes) {
             if (!yes) { return; }
-            var arr = list(), id = del.getAttribute('data-del');
-            for (var i = arr.length - 1; i >= 0; i--) { if (arr[i].id === id) { arr.splice(i, 1); } }
-            D.save(); paint();
+            API.deleteService(del.getAttribute('data-del')).then(function () { D.toast(ar ? 'تم الحذف' : 'Deleted'); })
+              .catch(function () { D.toast(ar ? 'تعذر الحذف' : 'Delete failed'); });
           });
       }
     });
   }
 
-  /* doctors: live collection in Firebase mode, demo store otherwise */
   function pageDoctors() {
     function paintLocal() {
       $('[data-list]').innerHTML = D.state.doctors.map(function (x) {
@@ -641,38 +567,20 @@
       s.slotMinutes = Math.max(15, parseInt(f2.elements.slotMinutes.value, 10) || 30);
       D.save(); D.toast(ar ? 'تم حفظ الإعدادات' : 'Settings saved');
     });
-    if ($('#reset')) {
-      $('#reset').addEventListener('click', function () {
-        D.confirm({
-          title: ar ? 'إعادة ضبط البيانات التجريبية' : 'Reset demo data',
-          body: ar ? 'هيتم حذف البيانات المحلية والرجوع للأصل.' : 'Local demo data will be reset.',
-          ok: ar ? 'إعادة الضبط' : 'Reset', cancel: ar ? 'إلغاء' : 'Cancel'
-        }).then(function (yes) {
-          if (!yes) { return; }
-          D.reset(); D.toast(ar ? 'تمت إعادة الضبط' : 'Demo reset');
-          setTimeout(function () { location.reload(); }, 700);
-        });
-      });
-    }
   }
 
   function pages(page) {
-    if (IS_DEMO) {
-      demoBanner();
-      if (API && API.seedDemo) { API.seedDemo().catch(function () {}); }
-    }
-    var demoLocked = { doctors: 1, gallery: 1, messages: 1, settings: 1, services: 1, reviews: 1 };
 
     if (page === 'overview') { pageOverview(); }
     else if (page === 'bookings') { pageBookings(); }
     else if (page === 'booking-detail') { pageBookingDetail(); }
     else if (page === 'calendar') { pageCalendar(); }
-    else if (page === 'services') { IS_DEMO ? lockedSection(ar ? 'الخدمات' : 'Services') : pageServices(); }
-    else if (page === 'doctors') { IS_DEMO ? lockedSection(ar ? 'الأطباء' : 'Doctors') : pageDoctors(); }
-    else if (page === 'gallery') { IS_DEMO ? lockedSection(ar ? 'الصور' : 'Gallery') : pageGallery(); }
-    else if (page === 'reviews') { IS_DEMO ? lockedSection(ar ? 'الآراء' : 'Reviews') : pageReviews(); }
-    else if (page === 'messages') { IS_DEMO ? lockedSection(ar ? 'الرسائل' : 'Messages') : pageMessages(); }
-    else if (page === 'settings') { IS_DEMO ? lockedSection(ar ? 'الإعدادات' : 'Settings') : pageSettings(); }
+    else if (page === 'services') { pageServices(); }
+    else if (page === 'doctors') { pageDoctors(); }
+    else if (page === 'gallery') { pageGallery(); }
+    else if (page === 'reviews') { pageReviews(); }
+    else if (page === 'messages') { pageMessages(); }
+    else if (page === 'settings') { pageSettings(); }
 
     var out = $('[data-logout]');
     if (out) {
@@ -683,7 +591,6 @@
         else { location.href = 'login.html'; }
       });
     }
-    void demoLocked;
   }
 
   function boot() {
@@ -694,7 +601,6 @@
     if (API) {
       API.watchAuth(function (user) {
         USER = user;
-        IS_DEMO = !!user && String(user.email || '').toLowerCase() === String(demoEmail()).toLowerCase();
         if (!user) { location.replace('login.html'); return; }
         pages(page);
       });
