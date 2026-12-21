@@ -35,7 +35,7 @@ Collections:
 | `appointments` | public create, admin read/update/delete | document id is the reference (`SMILE-4821`) |
 | `slot_locks` | public create, admin delete | one document per booked date + slot |
 | `doctors` | admin write, public read | holds **both** doctors and services, told apart by the `kind` field: `doctor` or `service` |
-| `photos` | admin write, public read | gallery images by URL |
+| `photos` | admin write, public read | gallery photos, either an uploaded image (stored inline, resized in the browser) or a URL |
 | `messages` | public create, admin read/update/delete | contact form |
 
 The collection name and the `kind` values live in one place: `CATALOG` in `assets/js/fb.js`. To move services into their own collection later, change that line and add a matching rules block.
@@ -50,8 +50,8 @@ Sign in at `/admin/` with `koura.software@gmail.com`. The password is kept in th
 - **Bookings** — filter by status, open a request, confirm it, cancel it, delete it, or send the patient a WhatsApp confirmation (opens `wa.me` with the patient's number and a ready Arabic message).
 - **Calendar** — bookings by day.
 - **Services** — add, rename and delete services. The booking form reads this list; while it is empty the booking page says so and booking is closed.
-- **Doctors** — add a doctor with name, role and photo URL.
-- **Gallery** — add photos by URL.
+- **Doctors** — add a doctor with name, role and a photo from the phone or by URL (same compression as the gallery).
+- **Gallery** — add photos from the phone (camera or gallery) or by URL. A picked photo is resized in the browser to 1200px wide at JPEG 0.8 and stored inside the Firestore document, so no image hosting is needed and the free plan stays free. Keep each photo under about 600 KB; the admin re-compresses automatically. Firebase Storage is not used because it requires the paid Blaze plan.
 - **Messages** — the contact form inbox.
 - **Settings** — clinic name, phone, WhatsApp, address and slot length.
 
