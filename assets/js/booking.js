@@ -141,7 +141,8 @@
         if (e.target.name !== 'doctor') { return; }
         $$('.choice__item', wrap2).forEach(function (l) { l.classList.remove('sel'); });
         e.target.closest('.choice__item').classList.add('sel');
-        setDraft({ doctorId: e.target.value });
+        var chosenDoc = LIVE.doctors.filter(function (x) { return x.id === e.target.value; })[0];
+        setDraft({ doctorId: e.target.value, doctorName: chosenDoc ? D.t(chosenDoc).name : '' });
       });
       $('#next').addEventListener('click', function () { location.href = 'booking-time.html'; });
     }
@@ -223,8 +224,8 @@
       if (!need(d5.serviceId && d5.date && d5.time && d5.name, 'booking.html')) { return; }
       var svc = D.service(d5.serviceId), doc = D.doctor(d5.doctorId);
       var rows = [
-        [ar ? 'الخدمة' : 'Service', svc ? D.t(svc).title : '—'],
-        [ar ? 'الطبيب' : 'Doctor', doc ? D.t(doc).name : (ar ? 'أي طبيب متاح' : 'Any available')],
+        [ar ? 'الخدمة' : 'Service', svc ? D.t(svc).title : (d5.serviceTitle || '—')],
+        [ar ? 'الطبيب' : 'Doctor', doc ? D.t(doc).name : (d5.doctorName || (ar ? 'أي طبيب متاح' : 'Any available'))],
         [ar ? 'التاريخ' : 'Date', D.date(d5.date)],
         [ar ? 'الوقت' : 'Time', D.time(d5.time)],
         [ar ? 'الاسم' : 'Name', d5.name],
@@ -261,7 +262,7 @@
         label(submitBtn, ar ? 'بيتم إرسال الطلب…' : 'Sending…', true);
         API.createBooking({
           serviceId: d5.serviceId, service: svc ? D.t(svc).title : (d5.serviceTitle || ''),
-          doctorId: d5.doctorId || '', doctor: doc ? D.t(doc).name : (ar ? 'أي طبيب متاح' : 'Any available'),
+          doctorId: d5.doctorId || '', doctor: doc ? D.t(doc).name : (d5.doctorName || (ar ? 'أي طبيب متاح' : 'Any available')),
           date: d5.date, timeSlot: d5.time, patientName: d5.name, phone: d5.phone,
           email: d5.email || '', notes: d5.notes || '', lang: ar ? 'ar' : 'en'
         }).then(function (res) {
