@@ -303,6 +303,7 @@
         if (!b2) { return; }
         $('[data-detail]').innerHTML =
           '<div><dt>' + (ar ? 'الخدمة' : 'Service') + '</dt><dd>' + D.esc(b2.service || (D.service(b2.serviceId) ? D.t(D.service(b2.serviceId)).title : '—')) + '</dd></div>' +
+          '<div><dt>' + (ar ? 'الطبيب' : 'Doctor') + '</dt><dd>' + D.esc(b2.doctor || (ar ? 'أي طبيب متاح' : 'Any available')) + '</dd></div>' +
           '<div><dt>' + (ar ? 'الموعد' : 'Slot') + '</dt><dd>' + D.esc(D.date(b2.date) + ' · ' + D.time(b2.time)) + '</dd></div>' +
           '<div><dt>' + (ar ? 'الحالة' : 'Status') + '</dt><dd><span class="' + D.status(b2.status).cls + '">' + D.esc(D.status(b2.status).label) + '</span></dd></div>';
       };
