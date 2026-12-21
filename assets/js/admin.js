@@ -371,6 +371,64 @@
     });
   }
 
+  /* ---------- phone photos: pick, shrink, inline ----------------------- */
+  /* Firebase Storage needs the Blaze plan, so a picked photo is resized in
+     the browser and stored as a JPEG data URL in the Firestore document.
+     Keep each image under ~600 KB so the document stays well under 1 MB. */
+  function compressPhoto(file, cb) {
+    if (!file || !/^image\//.test(file.type || '')) { cb(null, 'type'); return; }
+    var MAXW = 1200, HARD = 600 * 1024;
+    var reader = new FileReader();
+    reader.onerror = function () { cb(null, 'read'); };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = function () { cb(null, 'decode'); };
+      img.onload = function () {
+        function draw(w, h, q) {
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          return c.toDataURL('image/jpeg', q);
+        }
+        var w = img.width || MAXW, h = img.height || MAXW;
+        if (w > MAXW) { h = Math.round(h * MAXW / w); w = MAXW; }
+        var out = draw(w, h, 0.8);
+        if (out.length > HARD) { out = draw(Math.round(w * 0.7), Math.round(h * 0.7), 0.7); }
+        if (out.length > HARD) { out = draw(Math.round(w * 0.5), Math.round(h * 0.5), 0.6); }
+        if (out.length > HARD) { out = draw(Math.round(w * 0.4), Math.round(h * 0.4), 0.55); }
+        cb(out, out.length > HARD ? 'big' : null);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function wirePhotoInput(form, urlField, previewHost, note) {
+    var input = form.querySelector('input[type="file"]');
+    if (!input) { return; }
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      if (!f) { return; }
+      if (note) { note.textContent = ar ? 'بنجهّز الصورة…' : 'Preparing the photo…'; }
+      compressPhoto(f, function (dataUrl, err) {
+        if (!dataUrl) {
+          if (note) { note.textContent = ar ? 'مش قادر أقرأ الصورة دي — جرّب صورة تانية.' : 'Could not read that image — try another one.'; }
+          return;
+        }
+        form.elements[urlField].value = dataUrl;
+        var kb = Math.round(dataUrl.length * 0.75 / 1024);
+        if (previewHost) {
+          previewHost.innerHTML = '<img src="' + dataUrl + '" alt="" style="max-width:180px;max-height:120px;border-radius:10px;border:1px solid var(--line)">';
+        }
+        if (note) {
+          note.textContent = (err === 'big')
+            ? (ar ? 'الصورة كبيرة شوية (' + kb + ' ك.ب) — ممكن ترفض. جرّب صورة أصغر.' : 'That image is still large (' + kb + ' KB) and may be rejected. Try a smaller one.')
+            : (ar ? 'تم تجهيز الصورة (' + kb + ' ك.ب) — اضغط إضافة.' : 'Photo ready (' + kb + ' KB) — press Add.');
+        }
+      });
+    });
+  }
+
   /* the page has an "add" button; in live mode the form is injected, so the
      button has to open it - otherwise it looks dead */
   function wireAddToggle(form, onDone) {
@@ -433,12 +491,14 @@
       '<div class="field"><label>' + (ar ? 'الاسم (إنجليزي)' : 'Name (English)') + '</label><input name="nameEn"></div>' +
       '<div class="field"><label>' + (ar ? 'التخصص (عربي)' : 'Specialty (Arabic)') + '</label><input name="roleAr"></div>' +
       '<div class="field"><label>' + (ar ? 'التخصص (إنجليزي)' : 'Specialty (English)') + '</label><input name="roleEn"></div>' +
-      '<div class="field" style="grid-column:1/-1"><label>' + (ar ? 'رابط الصورة' : 'Photo URL') + '</label><input name="photo" placeholder="https://images.unsplash.com/..."></div>' +
+      '<div class="field" style="grid-column:1/-1"><label>' + (ar ? 'صورة الطبيب من الموبايل' : 'Doctor photo from the phone') + '</label><input type="file" name="file" accept="image/*" capture="environment"><div data-note style="font-size:12.5px;color:var(--muted);margin-top:6px"></div><div data-preview style="margin-top:8px"></div></div>' +
+      '<div class="field" style="grid-column:1/-1"><label>' + (ar ? 'أو رابط الصورة' : 'Or a photo URL') + '</label><input name="photo" placeholder="https://..."></div>' +
       '</div><button class="btn btn--gold" type="submit">' + (ar ? 'إضافة' : 'Add') + '</button>';
     var host = $('[data-list]');
     var docBox = host ? (host.closest('.panel') || host.parentNode) : null;
     if (docBox && docBox.parentNode) { docBox.parentNode.insertBefore(form, docBox); }
     var hideDocForm = wireAddToggle(form);
+    wirePhotoInput(form, 'photo', form.querySelector('[data-preview]'), form.querySelector('[data-note]'));
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -512,7 +572,8 @@
     form.innerHTML =
       '<h3>' + (ar ? 'إضافة صورة برابط' : 'Add a photo by URL') + '</h3>' +
       '<div class="admin-form__grid">' +
-      '<div class="field" style="grid-column:1/-1"><label>' + (ar ? 'رابط الصورة' : 'Image URL') + '</label><input name="url" required placeholder="https://images.unsplash.com/..."></div>' +
+      '<div class="field" style="grid-column:1/-1"><label>' + (ar ? 'صورة من الموبايل' : 'Photo from the phone') + '</label><input type="file" name="file" accept="image/*" capture="environment"><div data-note style="font-size:12.5px;color:var(--muted);margin-top:6px"></div><div data-preview style="margin-top:8px"></div></div>' +
+      '<div class="field" style="grid-column:1/-1"><label>' + (ar ? 'أو رابط الصورة' : 'Or an image URL') + '</label><input name="url" placeholder="https://..."></div>' +
       '<div class="field"><label>' + (ar ? 'الوصف (عربي)' : 'Caption (Arabic)') + '</label><input name="captionAr"></div>' +
       '<div class="field"><label>' + (ar ? 'الوصف (إنجليزي)' : 'Caption (English)') + '</label><input name="captionEn"></div>' +
       '</div><button class="btn btn--gold" type="submit">' + (ar ? 'إضافة' : 'Add') + '</button>';
@@ -520,6 +581,7 @@
     var galBox = host ? (host.closest('.panel') || host.parentNode) : null;
     if (galBox && galBox.parentNode) { galBox.parentNode.insertBefore(form, galBox); }
     var hidePhotoForm = wireAddToggle(form);
+    wirePhotoInput(form, 'url', form.querySelector('[data-preview]'), form.querySelector('[data-note]'));
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
