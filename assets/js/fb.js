@@ -185,6 +185,7 @@
       }, function (err) { if (onErr) { onErr(err); } });
     };
     api.addService = function (doc) { return fs.addDoc(fs.collection(db, 'services'), Object.assign({ createdAt: fs.serverTimestamp() }, doc)); };
+    api.updateService = function (id, patch) { return fs.updateDoc(fs.doc(db, 'services', id), patch); };
     api.deleteService = function (id) { return fs.deleteDoc(fs.doc(db, 'services', id)); };
 
     api.watchDoctors = function (cb, onErr) {
