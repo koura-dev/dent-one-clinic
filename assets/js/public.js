@@ -170,6 +170,25 @@
     }
   }
 
+
+  /* the hero note was written for the local build; keep it true in both modes */
+  function fixModeNote() { return;
+    var live = !!API;
+    var map = [
+      ['نسخة عرض: بيانات تجريبية، والمواعيد محفوظة في المتصفح فقط.',
+       live ? 'نسخة عرض: بيانات تجريبية، والمواعيد محفوظة في قاعدة بيانات العرض.' : 'نسخة عرض: بيانات تجريبية، والمواعيد محفوظة في المتصفح فقط.'],
+      ['Demo build: sample data, stored in this browser only.',
+       live ? 'Demo build: sample data, stored in the demo database.' : 'Demo build: sample data, stored in this browser only.']
+    ];
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walk.nextNode())) {
+      for (var i = 0; i < map.length; i++) {
+        if (n.nodeValue && n.nodeValue.indexOf(map[i][0]) > -1) { n.nodeValue = n.nodeValue.replace(map[i][0], map[i][1]); }
+      }
+    }
+  }
+
   function liveSubs() {
     if (!API) { return; }
     API.watchDoctors(function (rows) {
@@ -188,6 +207,7 @@
     started = true;
     render();
     wireForms();
+    fixModeNote();
     liveSubs();
   }
   document.addEventListener('DOMContentLoaded', function () { domReady = true; start(); });
