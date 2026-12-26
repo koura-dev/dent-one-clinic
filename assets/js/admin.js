@@ -113,18 +113,48 @@
 
   function pageRecovery() {
     var rf = $('form');
+    var input = rf.elements.email;
+    var controls = $('#recovery-controls');
+    var intro = $('#recovery-intro');
+    var status = $('#done');
+    var btn = rf.querySelector('button[type="submit"]');
+
+    function showStatus(message, isError) {
+      status.textContent = message;
+      status.style.color = isError ? '#b3261e' : 'var(--ok)';
+      status.hidden = false;
+    }
+    function showFallback() {
+      if (intro) { intro.hidden = true; }
+      if (controls) { controls.hidden = true; }
+      showStatus('استعادة كلمة المرور من الموقع غير متاحة دلوقتي. تواصل مع مسؤول النظام.', false);
+    }
+
+    if (!API || typeof API.resetPassword !== 'function') {
+      showFallback();
+      return;
+    }
+
     rf.addEventListener('submit', function (e) {
       e.preventDefault();
-      var email = (rf.elements.email && rf.elements.email.value || '').trim();
-      if (API && email) {
-        API.resetPassword(email).then(function () {
-          $('#done').hidden = false;
-        }).catch(function () {
-          $('#done').hidden = false;
-        });
+      var email = (input && input.value || '').trim();
+      if (!email || !input.checkValidity()) {
+        if (input) { input.reportValidity(); }
         return;
       }
-      $('#done').hidden = false;
+      status.hidden = true;
+      if (btn) { btn.disabled = true; }
+      API.resetPassword(email).then(function () {
+        showStatus('لو البريد مسجل كحساب إدارة، هيوصلك رابط إعادة تعيين كلمة المرور. راجع الوارد والرسائل غير المرغوب فيها.', false);
+      }).catch(function (err) {
+        if (err && err.code === 'auth/operation-not-allowed') {
+          showFallback();
+          return;
+        }
+        showStatus('ماقدرناش نرسل الرابط دلوقتي. اتأكد من الاتصال وحاول تاني، أو تواصل مع مسؤول النظام.', true);
+      }).finally(function () {
+        if (btn) { btn.disabled = false; }
+      });
     });
   }
 
